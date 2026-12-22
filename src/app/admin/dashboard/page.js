@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { IoInformation } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "../../../../components/CurrencyContext";
 import {
   BarChart,
   Bar,
@@ -44,6 +45,7 @@ import {
 
 export default function AdminDashboard() {
   const { t, i18n } = useTranslation();
+  const { formatPrice } = useCurrency();
   const isRTL = i18n.language === "ar";
 
   const { data: session, status } = useSession();
@@ -163,14 +165,14 @@ export default function AdminDashboard() {
             <SummaryCard
               icon={<DollarSign className="w-8 h-8" />}
               title={t("totalRevenue")}
-              value={`$${stats.revenue.toFixed(2)}`}
+              value={formatPrice(stats.revenue || 0)}
               description={t("revenueFromAllOrders")}
               color="bg-green-100 text-green-700"
             />
             <SummaryCard
               icon={<TrendingUp className="w-8 h-8" />}
               title={t("avgOrderValue")}
-              value={`$${stats.averageOrderValue.toFixed(2)}`}
+              value={formatPrice(stats.averageOrderValue || 0)}
               description={t("averageValuePerOrder")}
               color="bg-emerald-100 text-emerald-700"
             />
@@ -257,7 +259,7 @@ export default function AdminDashboard() {
                   >
                     <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke="#9CA3AF" />
                     <YAxis tick={{ fontSize: 10 }} stroke="#9CA3AF" />
-                    <Tooltip formatter={(value) => [`$${value.toFixed(2)}`, t("revenue")]} />
+                    <Tooltip formatter={(value) => [formatPrice(value || 0), t("revenue")]} />
                     <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="mx-1.5 text-xs font-medium text-gray-700">{value}</span>} />
                     <Bar dataKey="revenue" name={t("revenue")} fill="#10B981" radius={[6, 6, 0, 0]} />
                   </BarChart>

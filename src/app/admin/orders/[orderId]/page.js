@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "../../../../../components/CurrencyContext";
 import {
   TriangleAlert,
   CheckCircle,
@@ -19,6 +20,7 @@ import {
 
 const OrderDetails = () => {
   const { t, i18n } = useTranslation();
+  const { formatPrice } = useCurrency();
   const isRTL = i18n.language === "ar";
   const { orderId } = useParams();
   const [order, setOrder] = useState(null);
@@ -45,7 +47,10 @@ const OrderDetails = () => {
       email: "البريد الإلكتروني:",
       phone: "الهاتف:",
       address: "العنوان:",
-      city: "المدينة:",
+      governorate: "المحافظة:",
+      city: "المنطقة / المدينة:",
+      note: "ملاحظات الطلب:",
+      guestBadge: "عميل زائر",
       postalCode: "الرمز البريدي:",
       country: "البلد:",
       product: "المنتج",
@@ -89,7 +94,10 @@ const OrderDetails = () => {
       email: "Email:",
       phone: "Phone:",
       address: "Address:",
-      city: "City:",
+      governorate: "Governorate:",
+      city: "Area / City:",
+      note: "Order Note:",
+      guestBadge: "Guest Customer",
       postalCode: "Postal Code:",
       country: "Country:",
       product: "Product",
@@ -244,7 +252,7 @@ const OrderDetails = () => {
           </div>
           <div className="stat-title">{currentT.amountDetails}</div>
           <div className="stat-value text-2xl text-primary font-bold">
-            ${(order.finalTotal || order.totalPrice).toFixed(2)}
+            {formatPrice(order.finalTotal || order.totalPrice)}
           </div>
           {order.discountCode && (
             <div className="stat-desc text-success font-semibold">
@@ -305,7 +313,7 @@ const OrderDetails = () => {
               {order.discountAmount > 0 && (
                 <div className="flex justify-between text-success font-semibold">
                   <span>{currentT.discount.replace("{code}", order.discountCode)}</span>
-                  <span>-${order.discountAmount.toFixed(2)}</span>
+                  <span>-{formatPrice(order.discountAmount)}</span>
                 </div>
               )}
 
@@ -319,7 +327,7 @@ const OrderDetails = () => {
               <div className="flex justify-between font-bold pt-2 border-t border-primary/60 mt-2">
                 <span>{currentT.finalTotal}</span>
                 <span className="text-primary text-lg">
-                  ${(order.finalTotal || order.totalPrice).toFixed(2)}
+                  {formatPrice(order.finalTotal || order.totalPrice)}
                 </span>
               </div>
             </div>
@@ -348,11 +356,29 @@ const OrderDetails = () => {
                     </div>
                   </div>
                 )}
-                <div>
-                  <h3 className="font-semibold text-gray-900">
-                    {order.user?.name}
-                  </h3>
-                  <p className="text-sm text-gray-600">{order.user?.email}</p>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold text-gray-900">
+                      {order.user?.name ||
+                        `${order.shippingAddress?.firstName || ""} ${order.shippingAddress?.lastName || ""}`.trim() ||
+                        "—"}
+                    </h3>
+                    {(order.isGuest || !order.user) && (
+                      <span className="badge badge-sm badge-warning font-medium">
+                        {currentT.guestBadge}
+                      </span>
+                    )}
+                  </div>
+                  {(order.user?.email || order.shippingAddress?.email) && (
+                    <p className="text-sm text-gray-600 break-all">
+                      {order.user?.email || order.shippingAddress?.email}
+                    </p>
+                  )}
+                  {order.shippingAddress?.phone && (
+                    <p className="text-sm font-medium text-emerald-700" dir="ltr">
+                      {order.shippingAddress.phone}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -391,12 +417,26 @@ const OrderDetails = () => {
                     {order.shippingAddress?.address}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                {order.shippingAddress?.governorate && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-500">{currentT.governorate}</span>
+                    <span className="font-medium">{order.shippingAddress.governorate}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
                   <span className="text-gray-500">{currentT.city}</span>
                   <span className="font-medium">
-                    {order.shippingAddress?.city}
+                    {order.shippingAddress?.city || "—"}
                   </span>
                 </div>
+                {order.shippingAddress?.note && (
+                  <div className="pt-2 mt-2 border-t border-base-200">
+                    <span className="text-gray-500 block mb-1">{currentT.note}</span>
+                    <p className="font-medium text-gray-800 bg-amber-50/70 border border-amber-200/60 rounded-lg p-2.5 text-xs">
+                      {order.shippingAddress.note}
+                    </p>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-gray-500">{currentT.postalCode}</span>
                   <span className="font-medium">
@@ -476,13 +516,13 @@ const OrderDetails = () => {
                           </div>
                         </td>
                         <td className={`${isRTL ? "text-left" : "text-right"} font-semibold`}>
-                          ${item.price.toFixed(2)}
+                          {formatPrice(item.price)}
                         </td>
                         <td className="text-center">
                           <span className="font-semibold">{item.qty}</span>
                         </td>
                         <td className={`${isRTL ? "text-left" : "text-right"} font-bold text-primary`}>
-                          ${(item.price * item.qty).toFixed(2)}
+                          {formatPrice(item.price * item.qty)}
                         </td>
                       </tr>
                     ))}
@@ -495,7 +535,7 @@ const OrderDetails = () => {
                 <div className="flex justify-between items-center text-lg font-bold">
                   <span>{currentT.totalAmount}</span>
                   <span className="text-2xl text-primary">
-                    ${order.totalPrice.toFixed(2)}
+                    {formatPrice(order.totalPrice)}
                   </span>
                 </div>
               </div>

@@ -397,7 +397,7 @@ export default function ProductPage() {
                   <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white px-4 py-2 rounded-full font-bold text-sm shadow-2xl transform -rotate-6">
                     <div className="flex items-center gap-2">
                       <Zap size={16} fill="white" />
-                      {discountPercentage}% {t("off")}
+                      {discountPercentage}{t("off")}
                     </div>
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export default function ProductPage() {
                         className={`py-4 text-sm font-semibold rounded-xl border-2 transition-all duration-300 ${
                           selectedSize === size
                             ? "bg-green-600 text-white border-green-600 shadow-lg transform scale-105"
-                            : "bg-white text-gray-700 border-gray-200 hover:border-green-400 hover:shadow-md"
+                            : "bg-white text-gray-700 border-gray-300 hover:border-green-400 hover:shadow-md"
                         }`}
                       >
                         {size}
@@ -528,7 +528,7 @@ export default function ProductPage() {
                         className={`rounded-xl border-1 transition-all duration-300 shadow-md p-2  text-white ${
                           selectedColor === color
                             ? "border-green-600 scale-110 ring-4 ring-green-200"
-                            : "border-gray-200 hover:border-green-400 hover:scale-105"
+                            : "border-gray-300 hover:border-green-400 hover:scale-105"
                         }`}
                         style={{ backgroundColor: color }}
                         title={color}
@@ -547,7 +547,7 @@ export default function ProductPage() {
                 <div className="flex items-center gap-4 w-fit">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="w-14 h-14 bg-white border-2 border-gray-200 rounded-xl text-2xl font-bold text-gray-600 hover:bg-gray-50 hover:border-green-400 transition-all duration-300"
+                    className="w-14 h-14 bg-white border-2 border-gray-300 rounded-xl text-2xl font-bold text-gray-600 hover:bg-gray-50 hover:border-green-400 transition-all duration-300"
                   >
                     -
                   </button>
@@ -556,7 +556,7 @@ export default function ProductPage() {
                   </span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
-                    className="w-14 h-14 bg-white border-2 border-gray-200 rounded-xl text-2xl font-bold text-gray-600 hover:bg-gray-50 hover:border-green-400 transition-all duration-300"
+                    className="w-14 h-14 bg-white border-2 border-gray-300 rounded-xl text-2xl font-bold text-gray-600 hover:bg-gray-50 hover:border-green-400 transition-all duration-300"
                   >
                     +
                   </button>
@@ -579,7 +579,7 @@ export default function ProductPage() {
                   className={`px-6 py-4 rounded-2xl font-bold border-2 transition-all duration-300 flex items-center justify-center gap-2 hover:scale-[1.02] ${
                     isInWishlist(product._id)
                       ? "bg-red-50 border-red-500 text-red-600 shadow-md"
-                      : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-red-500 hover:text-red-500"
+                      : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-red-500 hover:text-red-500"
                   }`}
                 >
                   <Heart size={22} className={isInWishlist(product._id) ? "fill-current text-red-500" : ""} />
@@ -597,7 +597,7 @@ export default function ProductPage() {
                   className={`px-6 py-4 rounded-2xl font-bold border-2 transition-all duration-300 flex items-center justify-center gap-2 hover:scale-[1.02] ${
                     isInCompare(product._id)
                       ? "bg-emerald-50 border-emerald-500 text-emerald-700 shadow-md"
-                      : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-emerald-500 hover:text-emerald-600"
+                      : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-emerald-500 hover:text-emerald-600"
                   }`}
                 >
                   <FiGrid size={22} />
@@ -937,7 +937,7 @@ export default function ProductPage() {
                     <textarea
                       id="comment"
                       rows={4}
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl sm:rounded-2xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all duration-300 resize-none text-sm sm:text-base"
+                      className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl sm:rounded-2xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all duration-300 resize-none text-sm sm:text-base"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder={t("shareThoughtsPlaceholder")}
@@ -972,7 +972,7 @@ export default function ProductPage() {
                   </p>
                 </div>
               ) : reviews.length === 0 ? (
-                <div className="text-center py-8 sm:py-12 bg-gradient-to-br from-gray-50 to-emerald-50 rounded-2xl sm:rounded-3xl border-2 border-dashed border-gray-200">
+                <div className="text-center py-8 sm:py-12 bg-gradient-to-br from-gray-50 to-emerald-50 rounded-2xl sm:rounded-3xl border-2 border-dashed border-gray-300">
                   <div className="text-4xl sm:text-6xl mb-3 sm:mb-4">💬</div>
                   <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">
                     {t("noReviewsYet")}

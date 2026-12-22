@@ -40,9 +40,11 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "../../../../components/CurrencyContext";
 
 export default function StatisticsPage() {
   const { t, i18n } = useTranslation();
+  const { formatPrice } = useCurrency();
   const isRTL = i18n.language === "ar";
 
   const { data: session, status } = useSession();
@@ -227,19 +229,19 @@ export default function StatisticsPage() {
                 <div className="flex justify-between items-center p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-100">
                   <span className="text-gray-600">{t("dailyRevenue")}</span>
                   <span className="font-bold text-green-600 text-lg">
-                    ${stats.salesRevenue.dailyRevenue.toFixed(2)}
+                    {formatPrice(stats.salesRevenue.dailyRevenue || 0)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-100">
                   <span className="text-gray-600">{t("monthlyRevenue")}</span>
                   <span className="font-bold text-blue-600 text-lg">
-                    ${stats.salesRevenue.monthlyRevenue.toFixed(2)}
+                    {formatPrice(stats.salesRevenue.monthlyRevenue || 0)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl border border-purple-100">
                   <span className="text-gray-600">{t("yearlyRevenue")}</span>
                   <span className="font-bold text-purple-600 text-lg">
-                    ${stats.salesRevenue.yearlyRevenue.toFixed(2)}
+                    {formatPrice(stats.salesRevenue.yearlyRevenue || 0)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-gradient-to-r from-yellow-50 to-amber-50 rounded-xl border border-yellow-100">
@@ -294,7 +296,7 @@ export default function StatisticsPage() {
                     <YAxis />
                     <Tooltip
                       formatter={(value) => [
-                        `$${value.toFixed(2)}`,
+                        formatPrice(value || 0),
                         t("revenue"),
                       ]}
                       contentStyle={{
@@ -401,7 +403,7 @@ export default function StatisticsPage() {
                 {t("averageOrderValue")}
               </h3>
               <div className="text-4xl font-bold text-indigo-600 mb-2">
-                ${stats.userInsights.averageOrderValue.toFixed(2)}
+                {formatPrice(stats.userInsights.averageOrderValue || 0)}
               </div>
               <p className="text-gray-600">{t("averageValuePerOrder")}</p>
               <div className={`mt-4 flex items-center ${stats.userInsights.averageOrderValueGrowth >= 0 ? "text-green-600" : "text-red-600"}`}>
@@ -538,7 +540,7 @@ export default function StatisticsPage() {
             <StatCard
               icon={<DollarSign className="w-8 h-8" />}
               title={t("revenueGenerated")}
-              value={`$${stats.coupons.totalRevenue.toFixed(2)}`}
+              value={`${formatPrice(stats.coupons.totalRevenue || 0)}`}
               subtitle={t("fromCoupons")}
               color="bg-green-100 text-green-600"
             />
@@ -583,7 +585,7 @@ export default function StatisticsPage() {
                   <YAxis />
                   <Tooltip
                     formatter={(value, name) => [
-                      name === "sold" ? value : `$${value.toFixed(2)}`,
+                      name === "sold" ? value : formatPrice(value || 0),
                       name === "sold" ? t("unitsSold") : t("revenue"),
                     ]}
                     contentStyle={{
@@ -623,7 +625,7 @@ export default function StatisticsPage() {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-emerald-600 text-lg">
-                        ${product.revenue.toFixed(2)}
+                        {formatPrice(product.revenue || 0)}
                       </p>
                       <p className="text-sm text-gray-600">{t("revenue")}</p>
                     </div>

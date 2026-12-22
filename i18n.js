@@ -2,8 +2,8 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
 i18n.use(initReactI18next).init({
-  fallbackLng: "en",
-  lng: "en",
+  fallbackLng: "ar",
+  lng: "ar",
   resources: {
     en: {
       translation: {
@@ -31,6 +31,10 @@ i18n.use(initReactI18next).init({
 
         // === Navigation & Header ===
         name: "Sil3aty",
+        shippingInformation: "Shipping Information",
+        loadingBrands: "Loading brands...",
+        wishlist: "Wishlist",
+        noNotificationsYet: "No notifications yet",
         manageYourProfile: "Manage your personal information and security settings",
         updateFailed: "Failed to update profile",
         failPasswordUpdate: "Failed to update password",
@@ -100,7 +104,7 @@ i18n.use(initReactI18next).init({
         elevateYourShoppingStyle: "Elevate Your Shopping Style",
         discoverCuratedCollections:
           "Discover curated collections of premium products with exclusive deals and seamless delivery",
-        freeShippingWorldwide: "Free Shipping Worldwide",
+        freeShippingWorldwide: "Fast Delivery Across Egypt",
         customerSupport: "24/7 Customer Support",
         securePayment: "Secure Payment",
         qualityGuarantee: "Quality Guarantee",
@@ -117,7 +121,7 @@ i18n.use(initReactI18next).init({
         flashSale: "Flash Sale - Limited Time!",
         dontMissDeals: "Don't miss these time-sensitive deals. Shop now!",
         off: "% OFF",
-        save: "Save $",
+        save: "Save ",
         timeLeft: "TIME LEFT",
         shopNowLimited: "Shop Now - Limited!",
         viewAllLimitedOffers: "View All Limited Offers",
@@ -130,13 +134,13 @@ i18n.use(initReactI18next).init({
         // === Features ===
         fastShipping: "Fast Shipping",
         worldwideDelivery:
-          "Worldwide delivery in 2-5 business days with real-time tracking",
+          "Fast delivery across Egypt with live order tracking",
         securePayments: "Secure Payments",
         sslEncryption:
           "256-bit SSL encryption and multiple payment options for your safety",
         premiumQuality: "Premium Quality",
         authenticProducts:
-          "Authentic products with 2-year warranty and quality guarantee",
+          "Pay on delivery after inspecting your order with easy exchange",
 
         // === Blog Section ===
         latest: "Latest",
@@ -336,7 +340,7 @@ i18n.use(initReactI18next).init({
         quantity: "Quantity",
         freeShipping: "Free Shipping",
         dayReturn: "30-Day Return",
-        yearWarranty: "2-Year Warranty",
+        yearWarranty: "Cash on Delivery",
         recommendedForYou: "Recommended for You",
         youMightAlsoLike: "You Might Also Like",
         tailoredToInterests:
@@ -1259,6 +1263,10 @@ i18n.use(initReactI18next).init({
 
         // === Navigation & Header ===
         name: "سلعتى",
+        shippingInformation: "بيانات التوصيل",
+        loadingBrands: "جاري تحميل العلامات التجارية...",
+        wishlist: "المفضلة",
+        noNotificationsYet: "لا توجد إشعارات بعد",
         manageYourProfile: "إدارة معلوماتك الشخصية وإعدادات الأمان",
         updateFailed: "فشل تحديث الملف الشخصي",
         failPasswordUpdate: "فشل تحديث كلمة المرور",
@@ -1322,7 +1330,7 @@ i18n.use(initReactI18next).init({
         elevateYourShoppingStyle: "ارتقِ بأسلوب تسوقك",
         discoverCuratedCollections:
           "اكتشف مجموعتنا المختارة بعناية من أجود المنتجات مع عروض حصرية وتوصيل سريع",
-        freeShippingWorldwide: "شحن مجاني للعالم أجمع",
+        freeShippingWorldwide: "توصيل سريع لجميع المحافظات",
         customerSupport: "دعم عملاء على مدار الساعة",
         securePayment: "دفع آمن ومضمون",
         qualityGuarantee: "ضمان جودة عالية",
@@ -1339,7 +1347,7 @@ i18n.use(initReactI18next).init({
         flashSale: "تخفيضات فورية - عرض محدود!",
         dontMissDeals: "لا تفوت هذه الصفقات الرائعة. تسوق الآن!",
         off: "% خصم",
-        save: "توفير $",
+        save: "توفير ",
         timeLeft: "الوقت المتبقي",
         shopNowLimited: "تسوق فوراً - عرض محدود!",
         viewAllLimitedOffers: "عرض جميع العروض المحدودة",
@@ -1351,7 +1359,7 @@ i18n.use(initReactI18next).init({
 
         // === Features ===
         fastShipping: "شحن سريع ومضمون",
-        worldwideDelivery: "توصيل عالمي خلال 2-5 أيام عمل مع تتبع فوري",
+        worldwideDelivery: "توصيل سريع لجميع محافظات مصر مع متابعة حالة الطلب",
         securePayments: "دفع آمن",
         sslEncryption: "تشفير SSL قوي بخيارات دفع متعددة لحمايتك",
         premiumQuality: "جودة فاخرة",

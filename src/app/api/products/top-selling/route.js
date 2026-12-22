@@ -30,7 +30,7 @@ export async function GET(request) {
       if (topSelling.length > 0) {
         const productIds = topSelling.map(item => item._id);
         topSellingProducts = await Product.find({
-          _id: { $in: productIds }
+          _id: { $in: productIds }, countInStock: { $gt: 0 }
         })
         .populate('category', 'name')
         .populate('brand', 'name');
@@ -75,7 +75,7 @@ export async function GET(request) {
 
       if (sortedProductIds.length > 0) {
         topSellingProducts = await Product.find({
-          _id: { $in: sortedProductIds }
+          _id: { $in: sortedProductIds }, countInStock: { $gt: 0 }
         })
         .populate('category', 'name')
         .populate('brand', 'name');
@@ -99,7 +99,7 @@ export async function GET(request) {
     }
 
     if (topSellingProducts.length === 0) {
-      topSellingProducts = await Product.find({})
+      topSellingProducts = await Product.find({ countInStock: { $gt: 0 } })
         .sort({ createdAt: -1 })
         .limit(6)
         .populate('category', 'name')

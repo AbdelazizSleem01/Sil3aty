@@ -66,7 +66,7 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const cookieStore = await cookies();
-  const initialLang = cookieStore.get("i18nextLng")?.value === "ar" ? "ar" : "en";
+  const initialLang = cookieStore.get("i18nextLng")?.value === "en" ? "en" : "ar";
   let session = null;
   try {
     session = await getServerSession(authOptions);

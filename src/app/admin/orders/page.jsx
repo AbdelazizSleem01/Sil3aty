@@ -6,6 +6,8 @@ import { toast } from "react-toastify";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import Swal from "sweetalert2";
+import { useCurrency } from "../../../../components/CurrencyContext";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -40,10 +42,12 @@ import {
   Mail,
   Phone,
   Globe,
+  Trash2,
 } from "lucide-react";
 
 export default function AdminOrdersPage() {
   const { t, i18n } = useTranslation();
+  const { formatPrice } = useCurrency();
   const isRTL = i18n.language === "ar";
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -183,6 +187,33 @@ export default function AdminOrdersPage() {
   const endIndex = startIndex + itemsPerPage;
   const currentOrders = filteredOrders.slice(startIndex, endIndex);
 
+  const handleDeleteOrder = async (orderId) => {
+    const confirm = await Swal.fire({
+      title: isRTL ? "حذف الطلب؟" : "Delete Order?",
+      text: isRTL
+        ? "سيتم حذف هذا الطلب نهائياً واسترجاع مخزون المنتجات إذا لم يكن ملغياً."
+        : "This order will be permanently deleted and stock restored if not already cancelled.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: isRTL ? "نعم، احذف الطلب" : "Yes, delete",
+      cancelButtonText: isRTL ? "إلغاء" : "Cancel",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      await axios.delete(`/api/admin/orders/${orderId}`);
+      setOrders((prev) => prev.filter((o) => o._id !== orderId));
+      toast.success(isRTL ? "تم حذف الطلب بنجاح" : "Order deleted successfully");
+    } catch (err) {
+      toast.error(
+        err.response?.data?.error ||
+          (isRTL ? "فشل حذف الطلب" : "Failed to delete order")
+      );
+    }
+  };
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       await axios.put(`/api/admin/orders/${orderId}`, {
@@ -390,9 +421,9 @@ export default function AdminOrdersPage() {
     const tableRows = order.orderItems.map((item) => [
       item.name,
       `${item.color || "N/A"} / ${item.size || "N/A"}`,
-      `$${item.price.toFixed(2)}`,
+      `${formatPrice(item.price)}`,
       item.qty.toString(),
-      `$${(item.price * item.qty).toFixed(2)}`,
+      `${formatPrice(item.price * item.qty)}`,
     ]);
 
     autoTable(doc, {
@@ -435,7 +466,7 @@ export default function AdminOrdersPage() {
     // Subtotal
     doc.setFont("helvetica", "normal");
     doc.text(`${labels.subtotal}:`, 129, finalY + 6);
-    doc.text(`$${(order.subTotal || order.totalPrice).toFixed(2)}`, 191, finalY + 6, { align: "right" });
+    doc.text(`${formatPrice(order.subTotal || order.totalPrice)}`, 191, finalY + 6, { align: "right" });
 
     // Discount
     let offset = 0;
@@ -460,7 +491,7 @@ export default function AdminOrdersPage() {
     doc.setFontSize(9);
     doc.setTextColor(...primaryColor);
     doc.text(`${labels.finalTotal}:`, 129, finalY + 24 + offset);
-    doc.text(`$${(order.finalTotal || order.totalPrice).toFixed(2)}`, 191, finalY + 24 + offset, { align: "right" });
+    doc.text(`${formatPrice(order.finalTotal || order.totalPrice)}`, 191, finalY + 24 + offset, { align: "right" });
 
     // Footer
     const footerY = 272;
@@ -566,11 +597,11 @@ export default function AdminOrdersPage() {
       doc.setFontSize(5.5);
       doc.setTextColor(...secondaryColor);
       doc.text(`${item.color || "N/A"} / ${item.size || "N/A"}`, 5, yPos);
-      doc.text(`${item.qty} x $${item.price.toFixed(2)}`, 35, yPos);
+      doc.text(`${item.qty} x ${formatPrice(item.price)}`, 35, yPos);
       
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...darkSlate);
-      doc.text(`$${(item.price * item.qty).toFixed(2)}`, 75, yPos, { align: "right" });
+      doc.text(`${formatPrice(item.price * item.qty)}`, 75, yPos, { align: "right" });
       yPos += 5;
     });
 
@@ -583,7 +614,7 @@ export default function AdminOrdersPage() {
     doc.setFontSize(6.5);
     doc.setTextColor(...secondaryColor);
     doc.text("Subtotal:", 5, yPos);
-    doc.text(`$${(order.subTotal || order.totalPrice).toFixed(2)}`, 75, yPos, { align: "right" });
+    doc.text(`${formatPrice(order.subTotal || order.totalPrice)}`, 75, yPos, { align: "right" });
     yPos += 4;
 
     if (order.discountAmount > 0) {
@@ -608,7 +639,7 @@ export default function AdminOrdersPage() {
     doc.setFontSize(7.5);
     doc.setTextColor(...primaryColor);
     doc.text("TOTAL AMOUNT:", 7, yPos + 3);
-    doc.text(`$${(order.finalTotal || order.totalPrice).toFixed(2)}`, 73, yPos + 3, { align: "right" });
+    doc.text(`${formatPrice(order.finalTotal || order.totalPrice)}`, 73, yPos + 3, { align: "right" });
 
     // Receipt Footer
     yPos += 12;
@@ -908,9 +939,9 @@ export default function AdminOrdersPage() {
                   <tr>
                     <td style="font-weight: 600;">${item.name}</td>
                     <td>${item.color || "N/A"} / ${item.size || "N/A"}</td>
-                    <td style="text-align: right;">$${item.price.toFixed(2)}</td>
+                    <td style="text-align: right;">${formatPrice(item.price)}</td>
                     <td style="text-align: center; font-weight: 600;">${item.qty}</td>
-                    <td style="text-align: right; font-weight: 700; color: #16a34a;">$${(item.price * item.qty).toFixed(2)}</td>
+                    <td style="text-align: right; font-weight: 700; color: #16a34a;">${formatPrice(item.price * item.qty)}</td>
                   </tr>
                 `
                   )
@@ -923,7 +954,7 @@ export default function AdminOrdersPage() {
             <div class="summary-box">
               <div class="summary-row">
                 <span>${isAr ? "المجموع الفرعي" : "Subtotal"}:</span>
-                <span>$${(order.subTotal || order.totalPrice).toFixed(2)}</span>
+                <span>${formatPrice(order.subTotal || order.totalPrice)}</span>
               </div>
               ${
                 order.discountAmount > 0
@@ -941,7 +972,7 @@ export default function AdminOrdersPage() {
               </div>
               <div class="summary-row total">
                 <span>${isAr ? "الإجمالي النهائي" : "Total"}:</span>
-                <span>$${(order.finalTotal || order.totalPrice).toFixed(2)}</span>
+                <span>${formatPrice(order.finalTotal || order.totalPrice)}</span>
               </div>
             </div>
           </div>
@@ -1107,16 +1138,7 @@ export default function AdminOrdersPage() {
     );
   }
 
-  const formatRevenue = (value) => {
-    if (value >= 1.0e9) {
-      return `$${(value / 1.0e9).toFixed(2)}B`;
-    } else if (value >= 1.0e6) {
-      return `$${(value / 1.0e6).toFixed(2)}M`;
-    } else if (value >= 1.0e3) {
-      return `$${(value / 1.0e3).toFixed(1)}K`;
-    }
-    return `$${value.toFixed(2)}`;
-  };
+  const formatRevenue = (value) => formatPrice(value || 0);
 
   return (
     <div dir={isRTL ? "rtl" : "ltr"} className={`min-h-screen bg-slate-50/50 p-4 lg:p-8 ${isRTL ? "font-arabic" : ""}`}>
@@ -1327,7 +1349,7 @@ export default function AdminOrdersPage() {
                         <div className="text-right">
                           <span className="text-xs text-gray-400 block">{isRTL ? "إجمالي المبلغ" : "Total Amount"}</span>
                           <span className="text-lg font-black text-primary">
-                            ${(order.finalTotal || order.totalPrice).toFixed(2)}
+                            {formatPrice(order.finalTotal || order.totalPrice)}
                           </span>
                         </div>
                         <div className="p-2 bg-slate-100 hover:bg-slate-200 text-gray-500 rounded-xl transition-all">
@@ -1451,13 +1473,13 @@ export default function AdminOrdersPage() {
                                     </div>
                                   </td>
                                   <td className="text-right font-semibold text-gray-700">
-                                    ${item.price.toFixed(2)}
+                                    {formatPrice(item.price)}
                                   </td>
                                   <td className="text-center font-bold text-gray-800">
                                     {item.qty}
                                   </td>
                                   <td className="text-right font-black text-primary">
-                                    ${(item.price * item.qty).toFixed(2)}
+                                    {formatPrice(item.price * item.qty)}
                                   </td>
                                 </tr>
                               ))}
@@ -1483,7 +1505,7 @@ export default function AdminOrdersPage() {
                               {order.discountAmount > 0 && (
                                 <div className="flex justify-between">
                                   <span>{t("adminOrders.discountAmount")}</span>
-                                  <span>-${order.discountAmount.toFixed(2)}</span>
+                                  <span>-{formatPrice(order.discountAmount)}</span>
                                 </div>
                               )}
                             </div>
@@ -1509,7 +1531,7 @@ export default function AdminOrdersPage() {
                             {order.discountAmount > 0 && (
                               <div className="flex justify-between text-success">
                                 <span>{t("adminOrders.discount")}</span>
-                                <span className="font-bold">-${order.discountAmount.toFixed(2)}</span>
+                                <span className="font-bold">-{formatPrice(order.discountAmount)}</span>
                               </div>
                             )}
                             {order.shippingCost > 0 && (
@@ -1521,7 +1543,7 @@ export default function AdminOrdersPage() {
                             <div className="border-t border-base-200 pt-3 mt-1 flex justify-between items-center text-base font-black text-primary">
                               <span>{t("adminOrders.finalPrice")}</span>
                               <span>
-                                ${(order.finalTotal || order.totalPrice).toFixed(2)}
+                                {formatPrice(order.finalTotal || order.totalPrice)}
                               </span>
                             </div>
                           </div>
@@ -1533,7 +1555,7 @@ export default function AdminOrdersPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-gray-400 uppercase font-bold tracking-wider">{t("adminOrders.totalAmount")}</span>
                           <span className="text-2xl font-black text-primary">
-                            ${(order.finalTotal || order.totalPrice).toFixed(2)}
+                            {formatPrice(order.finalTotal || order.totalPrice)}
                           </span>
                         </div>
 
@@ -1569,6 +1591,15 @@ export default function AdminOrdersPage() {
                               <option value="cancelled">{t("adminOrders.cancelled")}</option>
                             </select>
                           </div>
+
+                          <button
+                            onClick={() => handleDeleteOrder(order._id)}
+                            className="btn btn-sm btn-error btn-outline rounded-xl gap-1.5 w-full md:w-auto"
+                            title={isRTL ? "حذف الطلب" : "Delete Order"}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>{isRTL ? "حذف" : "Delete"}</span>
+                          </button>
                         </div>
                       </div>
                     </div>

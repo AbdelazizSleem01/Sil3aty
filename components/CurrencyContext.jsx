@@ -13,14 +13,14 @@ const CURRENCIES = {
 };
 
 export function CurrencyProvider({ children }) {
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("EGP");
   const { i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
 
   useEffect(() => {
     // Always auto-detect country and currency on first load to bypass any cached stale values
     const autoDetectCurrency = async () => {
-      let detectedCode = "USD";
+      let detectedCode = "EGP";
 
       // Step 1: Detect via Browser Locale (Instant)
       try {
@@ -38,7 +38,7 @@ export function CurrencyProvider({ children }) {
       } catch (err) {}
 
       // Step 2: Detect via Timezone (Instant fallback)
-      if (detectedCode === "USD") {
+      if (!detectedCode) {
         try {
           const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
           if (tz) {
@@ -69,7 +69,7 @@ export function CurrencyProvider({ children }) {
           } else if (country === "AE") {
             setCurrency("AED");
           } else {
-            setCurrency("USD");
+            setCurrency("EGP");
           }
         }
       } catch (err) {

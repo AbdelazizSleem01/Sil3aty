@@ -163,43 +163,7 @@ export default function NewsletterSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 animate-fade-in delay-1000">
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent mb-2">
-              10K+
-            </div>
-            <p className="text-gray-600">{t("happySubscribers")}</p>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-              500+
-            </div>
-            <p className="text-gray-600">{t("productsFeatured")}</p>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent mb-2">
-              {t("weekly")}
-            </div>
-            <p className="text-gray-600">{t("newsletterUpdates")}</p>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="text-center mt-16 animate-fade-in delay-1000 ">
-          <div className="inline-flex items-center gap-3 bg-white/60 backdrop-blur-sm px-8 py-4 rounded-full shadow-lg border border-white/20">
-            <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div className="text-left">
-              <p className="text-lg font-bold text-gray-800 text-center">
-                {t("sil3atyNewsletter")}
-              </p>
-              <p className="text-sm text-gray-600 text-center">
-                {t("joinThousandsSubs")}
-              </p>
-            </div>
-          </div>
-        </div>
+        
       </div>
     </div>
   );

@@ -340,7 +340,7 @@ export default function NotificationsTable() {
               <h3 className="text-2xl font-semibold text-gray-600 mb-2">
                 {searchTerm || filterType !== "all"
                   ? "No notifications found"
-                  : "No notifications yet"}
+                  : currentT.noNotificationsYet}
               </h3>
               <p className="text-gray-500 max-w-md mx-auto">
                 {searchTerm || filterType !== "all"

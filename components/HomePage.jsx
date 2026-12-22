@@ -446,26 +446,18 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="flex flex-wrap justify-center lg:justify-start gap-6 mt-12">
+              <div className="flex flex-wrap justify-center lg:justify-start gap-3 mt-10">
                 {[
-                  { number: "50K+", label: t("happyCustomers"), icon: Users },
-                  { number: "2K+", label: t("premiumProducts"), icon: Award },
-                  {
-                    number: "98%",
-                    label: t("satisfactionRate"),
-                    icon: TrendingUp,
-                  },
-                ].map((stat, index) => (
-                  <div key={index} className="text-center group cursor-pointer">
-                    <div className="flex items-center gap-2 mb-2">
-                      <stat.icon className="w-4 h-4 text-green-600 group-hover:scale-110 transition-transform" />
-                      <div className="text-2xl font-bold text-gray-800 group-hover:text-green-600 transition-colors">
-                        {stat.number}
-                      </div>
-                    </div>
-                    <div className="text-sm text-gray-600 group-hover:text-gray-800 transition-colors">
-                      {stat.label}
-                    </div>
+                  { label: isRTL ? "الدفع عند الاستلام" : "Cash on Delivery", icon: Shield },
+                  { label: isRTL ? "طلب سريع عبر واتساب" : "WhatsApp Ordering", icon: CheckCircle },
+                  { label: isRTL ? "تتبع فوري للطلب" : "Live Order Tracking", icon: Truck },
+                ].map((feat, index) => (
+                  <div
+                    key={index}
+                    className="inline-flex items-center gap-2 bg-white/90 border border-emerald-100 rounded-xl px-4 py-2.5 shadow-sm text-sm font-semibold text-gray-700"
+                  >
+                    <feat.icon className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{feat.label}</span>
                   </div>
                 ))}
               </div>
@@ -684,13 +676,15 @@ export default function HomePage() {
             <p className="text-gray-500 text-center mb-6">
               {t("beFirstToShare")}
             </p>
-            <Link
-              href="/blogs/create"
-              className="flex justify-center mx-auto items-center w-fit gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg transition-colors"
-            >
-              <BookOpen className="w-4 h-4" />
-              {t("createFirstPost")}
-            </Link>
+            {session?.user?.isAdmin && (
+              <Link
+                href="/blogs/create"
+                className="flex justify-center mx-auto items-center w-fit gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg transition-colors"
+              >
+                <BookOpen className="w-4 h-4" />
+                {t("createFirstPost")}
+              </Link>
+            )}
           </div>
         )}
 
@@ -705,8 +699,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <WhatPeopleSayPage />
-      <FeedbackForm />
+      
+      
       <OurTeam />
       <NewsletterSection />
       <BrandsPage />
@@ -855,7 +849,7 @@ export default function HomePage() {
           font-family: "Cairo", "Geeza Pro", sans-serif;
         }
       `}</style>
-      <SpinWheelModal />
+      
     </div>
   );
 }

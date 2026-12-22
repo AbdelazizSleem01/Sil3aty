@@ -346,7 +346,7 @@ export default function FeaturedProductsPage() {
                     {/* Add to Cart */}
                     <div className="mt-auto">
                       <button
-                        onClick={() => handleAddToCart(product._id)}
+                        onClick={() => handleAddToCart(product._id)} disabled={Number(product.countInStock ?? 0) <= 0}
                         className={`w-full btn btn-lg font-semibold transition-all duration-300 border-none ${
                           animatingProductId === product._id
                             ? "bg-green-500 hover:bg-green-600 text-white scale-95"

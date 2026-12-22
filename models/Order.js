@@ -53,6 +53,7 @@ const orderSchema = new mongoose.Schema(
     isPaid: { type: Boolean, default: false },
     paidAt: { type: Date },
     status: { type: String, default: "processing" },
+    stockRestored: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
@@ -61,5 +62,5 @@ orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1, _id: -1 });
 
-if (mongoose.models.Order && mongoose.models.Order.schema.path("user")?.isRequired) { delete mongoose.models.Order; }
+if (mongoose.models.Order && (mongoose.models.Order.schema.path("user")?.isRequired || !mongoose.models.Order.schema.path("stockRestored"))) { delete mongoose.models.Order; }
 export default mongoose.models.Order || mongoose.model("Order", orderSchema);
