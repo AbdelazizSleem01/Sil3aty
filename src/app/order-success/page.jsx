@@ -1,70 +1,151 @@
 "use client";
-import { useEffect, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { toast } from "react-toastify";
+import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
+import { CheckCircle2, MessageCircle, ShoppingBag, UserPlus, Banknote } from "lucide-react";
+
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201007488071";
 
 function OrderSuccessContent() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === "ar";
+  const { data: session } = useSession();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get("id");
+  const queryOrderId = searchParams.get("id");
+  const [summary, setSummary] = useState(null);
 
   useEffect(() => {
-    document.title = "Sil3aty - Order Success Page";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Order placed successfully! We will notify you when your order is shipped."
-      );
-    }
-  }, []);
+    document.title = isRTL ? "سلعتى | تم تأكيد الطلب" : "Sil3aty | Order Confirmed";
+    try {
+      const raw = sessionStorage.getItem("sil3aty_last_order");
+      if (raw) {
+        setSummary(JSON.parse(raw));
+      }
+    } catch {}
+  }, [isRTL]);
 
-  useEffect(() => {
-    if (orderId) {
-      toast.success("Order placed successfully!");
-    }
-  }, [orderId]);
+  const orderNumber = summary?.orderNumber || queryOrderId || "";
+
+  const buildWhatsAppUrl = () => {
+    const itemsText = (summary?.items || [])
+      .map((item, idx) => {
+        const variant = [item.size, item.color].filter(Boolean).join(" / ");
+        return `${idx + 1}. ${item.name}${variant ? ` (${variant})` : ""} × ${item.qty} — ${item.displayPrice}`;
+      })
+      .join("\n");
+
+    const lines = isRTL
+      ? [
+          "مرحباً، تم تأكيد طلبي من متجر سلعتى",
+          orderNumber ? `رقم الطلب: ${orderNumber}` : "",
+          itemsText ? `\nالمنتجات:\n${itemsText}` : "",
+          summary?.displayTotal ? `\nالإجمالي: ${summary.displayTotal}` : "",
+          "طريقة الدفع: الدفع عند الاستلام",
+        ]
+      : [
+          "Hello, I just placed an order on Sil3aty",
+          orderNumber ? `Order Number: ${orderNumber}` : "",
+          itemsText ? `\nItems:\n${itemsText}` : "",
+          summary?.displayTotal ? `\nTotal: ${summary.displayTotal}` : "",
+          "Payment Method: Cash on Delivery",
+        ];
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
+  };
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-10 text-center bg-base-200 my-12 rounded-lg shadow-lg ">
-      <div className="mb-8">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-20 w-20 text-green-500 mx-auto"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
-          <path
-            fillRule="evenodd"
-            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-            clipRule="evenodd"
-          />
-        </svg>
-      </div>
+    <div className="max-w-2xl mx-auto px-4 py-10" dir={isRTL ? "rtl" : "ltr"}>
+      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
+        <div className="text-center space-y-3">
+          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-10 h-10" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
+            {t("orderConfirmed") || (isRTL ? "تم تأكيد طلبك بنجاح!" : "Order Confirmed!")}
+          </h1>
+          <p className="text-sm text-gray-500">
+            {t("thankYouForYourPurchase") ||
+              (isRTL
+                ? "شكراً لطلبك من سلعتى، سنتواصل معك قريباً لتأكيد التوصيل."
+                : "Thank you for your purchase! We will contact you shortly.")}
+          </p>
+          {orderNumber && (
+            <div className="inline-flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm">
+              <span className="text-gray-500">{isRTL ? "رقم الطلب:" : "Order Number:"}</span>
+              <span className="font-mono font-bold text-gray-900">{orderNumber}</span>
+            </div>
+          )}
+        </div>
 
-      <h1 className="text-3xl font-bold mb-4">{t("orderConfirmed")}</h1>
-      <p className="text-lg mb-4">{t("thankYouForYourPurchase")}</p>
-      {orderId && (
-        <p className="mb-4">
-          {t("orderId")}{" "}
-          <span className="font-mono bg-gray-100 px-2 py-1 rounded">
-            {orderId}
-          </span>
-        </p>
-      )}
-      <p className="mb-8">
-        {t("youWillReceiveConfirmationEmail")}
-      </p>
+        {summary?.items?.length > 0 && (
+          <div className="bg-gray-50 rounded-2xl p-4 sm:p-5 space-y-3 border border-gray-100">
+            <h2 className="text-sm font-bold text-gray-800">
+              {isRTL ? "ملخص الطلب" : "Order Summary"}
+            </h2>
+            <ul className="divide-y divide-gray-200/70 text-sm">
+              {summary.items.map((item, idx) => (
+                <li key={idx} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-800 truncate">{item.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {[item.size, item.color].filter(Boolean).join(" / ")} × {item.qty}
+                    </p>
+                  </div>
+                  <span className="font-semibold text-gray-900 shrink-0">{item.displayPrice}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-3 border-t border-gray-200 flex items-center justify-between text-base font-bold text-gray-900">
+              <span>{isRTL ? "الإجمالي" : "Total"}</span>
+              <span className="text-emerald-600">{summary.displayTotal}</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+              <Banknote className="w-4 h-4 shrink-0" />
+              <span>
+                {summary.paymentMethod === "stripe"
+                  ? isRTL
+                    ? "طريقة الدفع: البطاقة البنكية"
+                    : "Payment Method: Card (Stripe)"
+                  : isRTL
+                  ? "طريقة الدفع: الدفع عند الاستلام"
+                  : "Payment Method: Cash on Delivery"}
+              </span>
+            </div>
+          </div>
+        )}
 
-      <div className="flex justify-center gap-4">
-        <Link href="/orders" className="btn btn-primary">
-          {t("viewOrders")}
-        </Link>
-        <Link href="/" className="btn btn-outline">
-          {t("continueShopping")}
-        </Link>
+        <div className="space-y-3">
+          <a
+            href={buildWhatsAppUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn bg-emerald-600 hover:bg-emerald-700 text-white border-0 w-full h-11 rounded-xl font-semibold flex items-center justify-center gap-2"
+          >
+            <MessageCircle className="w-5 h-5" />
+            <span>
+              {isRTL ? "إرسال تفاصيل الطلب عبر واتساب" : "Send Order Details via WhatsApp"}
+            </span>
+          </a>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {session ? (
+              <Link href="/orders" className="btn btn-outline rounded-xl">
+                {t("viewOrders") || (isRTL ? "عرض طلباتي" : "View My Orders")}
+              </Link>
+            ) : (
+              <Link href="/register" className="btn btn-outline rounded-xl flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
+                <span>{isRTL ? "إنشاء حساب (اختياري)" : "Create Account (Optional)"}</span>
+              </Link>
+            )}
+            <Link href="/products" className="btn btn-ghost bg-gray-100 rounded-xl flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4" />
+              <span>{t("continueShopping") || (isRTL ? "متابعة التسوق" : "Continue Shopping")}</span>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -72,14 +153,13 @@ function OrderSuccessContent() {
 
 export default function OrderSuccess() {
   return (
-    <Suspense fallback={
-      <div className="max-w-xl mx-auto px-4 py-10 text-center bg-base-200 my-12 rounded-lg shadow-lg">
-        <div className="mb-8">
-          <div className="animate-spin rounded-full h-20 w-20 border-b-2 border-primary mx-auto"></div>
+    <Suspense
+      fallback={
+        <div className="max-w-xl mx-auto px-4 py-16 text-center">
+          <div className="loading loading-spinner loading-lg text-primary" />
         </div>
-        <h1 className="text-3xl font-bold mb-4">Loading...</h1>
-      </div>
-    }>
+      }
+    >
       <OrderSuccessContent />
     </Suspense>
   );

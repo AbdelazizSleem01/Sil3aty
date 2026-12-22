@@ -43,7 +43,7 @@ export default function ProductPage() {
   const { formatPrice, getProductPrice } = useCurrency();
   const { id } = useParams();
   const { data: session } = useSession();
-  const { updateCartCount } = useCart();
+  const { updateCartCount, addToCart } = useCart();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const [product, setProduct] = useState(null);
@@ -135,27 +135,31 @@ export default function ProductPage() {
   };
 
   const handleAddToCart = async () => {
-    if (!selectedSize || !selectedColor) {
+    if (product?.countInStock <= 0) {
+      toast.error(
+        i18n.language === "ar"
+          ? "عذراً، هذا المنتج غير متوفر حالياً في المخزون"
+          : "Sorry, this product is currently out of stock"
+      );
+      return;
+    }
+    if ((product?.sizes?.length > 0 && !selectedSize) || (product?.colors?.length > 0 && !selectedColor)) {
       toast.error(t("selectSizeAndColor"));
       return;
     }
 
-    try {
-      const response = await axios.post("/api/cart", {
-        productId: product._id,
-        quantity,
-        size: selectedSize,
-        color: selectedColor,
-      });
+    const result = await addToCart({
+      productId: product._id,
+      product,
+      quantity,
+      size: selectedSize,
+      color: selectedColor,
+    });
 
-      if (response.status === 200) {
-        toast.success(t("productAddedToCart"));
-        await updateCartCount();
-      } else {
-        toast.error(t("failedToAddToCart"));
-      }
-    } catch (error) {
-      toast.error(t("failedToAddToCart"));
+    if (result.ok) {
+      toast.success(t("productAddedToCart"));
+    } else {
+      toast.error(result.error || t("failedToAddToCart"));
     }
   };
 

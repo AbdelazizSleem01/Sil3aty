@@ -22,7 +22,7 @@ import useSWR from "swr";
 export default function TopSellingProductsPage() {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
-  const { updateCartCount } = useCart();
+  const { updateCartCount, addToCart } = useCart();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, getProductPrice } = useCurrency();
@@ -34,26 +34,13 @@ export default function TopSellingProductsPage() {
   const loading = !topSellingProductsData && !productsError;
 
   const handleAddToCart = async (productId) => {
-    try {
-      const response = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId,
-          quantity: 1,
-          size: "M",
-          color: "Black",
-        }),
-      });
-
-      if (!response.ok) throw new Error("Failed to add product to cart");
-
+    const result = await addToCart({ productId, quantity: 1 });
+    if (result.ok) {
       toast.success(t("productAddedToCart"));
-      await updateCartCount();
       setAnimatingProductId(productId);
-      setTimeout(() => setAnimatingProductId(null), 600);
-    } catch (error) {
-      toast.error(t("failedToAddToCart"));
+      setTimeout(() => setAnimatingProductId(null), 500);
+    } else {
+      toast.error(result.error || t("failedToAddToCart"));
     }
   };
 

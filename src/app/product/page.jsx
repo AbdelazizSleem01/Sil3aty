@@ -31,7 +31,7 @@ function AllProductsPageContent() {
   const isRTL = i18n.language === "ar";
   const { formatPrice, getProductPrice } = useCurrency();
   const { data: session } = useSession();
-  const { updateCartCount } = useCart();
+  const { updateCartCount, addToCart } = useCart();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const [products, setProducts] = useState([]);
@@ -124,27 +124,13 @@ function AllProductsPageContent() {
   };
 
   const handleAddToCart = async (productId) => {
-    try {
-      const response = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId,
-          quantity: 1,
-          size: "M",
-          color: "Black",
-        }),
-      });
-
-      if (!response.ok) throw new Error("Failed to add product to cart");
-
+    const result = await addToCart({ productId, quantity: 1 });
+    if (result.ok) {
       toast.success(t("productAddedToCart"));
       setAnimatingProductId(productId);
       setTimeout(() => setAnimatingProductId(null), 500);
-
-      await updateCartCount();
-    } catch (error) {
-      toast.error(t("failedToAddToCart"));
+    } else {
+      toast.error(result.error || t("failedToAddToCart"));
     }
   };
 

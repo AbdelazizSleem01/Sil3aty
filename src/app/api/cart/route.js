@@ -15,18 +15,21 @@ export async function GET() {
   await dbConnect();
 
   try {
-    const cart = await Cart.findOne({ user: session.user.id }).populate(
-      "items.product"
-    );
+    const cart = await Cart.findOne({ user: session.user.id }).populate("items.product");
     if (!cart) {
       return NextResponse.json({ items: [], total: 0 }, { status: 200 });
     }
 
-    const total = cart.items.reduce((acc, item) => {
-      return acc + (item.product?.price || 0) * item.quantity;
+    const validItems = cart.items.filter((item) => item.product);
+    const total = validItems.reduce((acc, item) => {
+      const unit =
+        item.product?.discountPrice > 0 && item.product.discountPrice < item.product.price
+          ? item.product.discountPrice
+          : item.product?.price || 0;
+      return acc + unit * item.quantity;
     }, 0);
 
-    return NextResponse.json({ items: cart.items, total }, { status: 200 });
+    return NextResponse.json({ items: validItems, total }, { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch cart", details: error.message },
@@ -34,6 +37,7 @@ export async function GET() {
     );
   }
 }
+
 export async function POST(req) {
   await dbConnect();
   const session = await getServerSession(authOptions);
@@ -43,42 +47,35 @@ export async function POST(req) {
   }
 
   try {
-    const { productId, quantity, size, color } = await req.json();
+    const { productId, quantity = 1, size, color } = await req.json();
 
-    if (!productId || !quantity || !size || !color) {
-      return NextResponse.json(
-        { message: "Missing required fields" },
-        { status: 400 }
-      );
+    if (!productId || !Number.isInteger(Number(quantity)) || Number(quantity) <= 0) {
+      return NextResponse.json({ message: "بيانات المنتج أو الكمية غير صالحة" }, { status: 400 });
     }
 
-    if (quantity <= 0) {
-      return NextResponse.json(
-        { message: "Quantity must be a positive number" },
-        { status: 400 }
-      );
-    }
-
+    const qty = Number(quantity);
     const product = await Product.findById(productId);
     if (!product) {
-      return NextResponse.json(
-        { message: "Product not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ message: "المنتج غير موجود" }, { status: 404 });
     }
 
-    if (product.countInStock < quantity) {
+    if (product.countInStock <= 0) {
       return NextResponse.json(
-        {
-          message: `Only ${product.countInStock} items available in stock`,
-          maxQuantity: product.countInStock,
-        },
+        { message: "عذراً، هذا المنتج غير متوفر حالياً في المخزون", maxQuantity: 0 },
         { status: 400 }
       );
     }
 
-    let cart = await Cart.findOne({ user: session.user.id });
+    const resolvedSize =
+      size && (!product.sizes?.length || product.sizes.includes(size))
+        ? size
+        : product.sizes?.[0] || "One Size";
+    const resolvedColor =
+      color && (!product.colors?.length || product.colors.includes(color))
+        ? color
+        : product.colors?.[0] || "Default";
 
+    let cart = await Cart.findOne({ user: session.user.id });
     if (!cart) {
       cart = new Cart({ user: session.user.id, items: [] });
     }
@@ -86,14 +83,30 @@ export async function POST(req) {
     const existingItem = cart.items.find(
       (item) =>
         item.product.toString() === productId &&
-        item.size === size &&
-        item.color === color
+        item.size === resolvedSize &&
+        item.color === resolvedColor
     );
 
+    const targetQty = (existingItem ? existingItem.quantity : 0) + qty;
+    if (targetQty > product.countInStock) {
+      return NextResponse.json(
+        {
+          message: `المتوفر في المخزون ${product.countInStock} قطعة فقط`,
+          maxQuantity: product.countInStock,
+        },
+        { status: 400 }
+      );
+    }
+
     if (existingItem) {
-      existingItem.quantity += quantity;
+      existingItem.quantity = targetQty;
     } else {
-      cart.items.push({ product: productId, quantity, size, color });
+      cart.items.push({
+        product: productId,
+        quantity: qty,
+        size: resolvedSize,
+        color: resolvedColor,
+      });
     }
 
     await cart.save();
@@ -104,13 +117,15 @@ export async function POST(req) {
     });
 
     const total = populatedCart.items.reduce((acc, item) => {
-      return acc + item.product.price * item.quantity;
+      if (!item.product) return acc;
+      const unit =
+        item.product.discountPrice > 0 && item.product.discountPrice < item.product.price
+          ? item.product.discountPrice
+          : item.product.price;
+      return acc + unit * item.quantity;
     }, 0);
 
-    return NextResponse.json(
-      { items: populatedCart.items, total },
-      { status: 200 }
-    );
+    return NextResponse.json({ items: populatedCart.items, total }, { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { message: "Error adding to cart", error: error.message },

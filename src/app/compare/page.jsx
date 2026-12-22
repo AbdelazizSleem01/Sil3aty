@@ -83,29 +83,24 @@ function ProductImageCarousel({ images, name }) {
 
 export default function ComparePage() {
   const { compareItems, removeFromCompare, clearCompare } = useCompare();
-  const { updateCartCount } = useCart();
+  const { updateCartCount, addToCart } = useCart();
   const { t, i18n } = useTranslation();
   const { formatPrice } = useCurrency();
   const router = useRouter();
   const isRTL = i18n.language === "ar";
 
   const handleAddToCart = async (product) => {
-    try {
-      const response = await axios.post("/api/cart", {
-        productId: product._id,
-        quantity: 1,
-        size: product.sizes?.[0] || "",
-        color: product.colors?.[0] || "",
-      });
-
-      if (response.status === 200) {
-        toast.success(t("productAddedToCart") || "Product added to cart!");
-        await updateCartCount();
-      } else {
-        toast.error(t("failedToAddToCart") || "Failed to add to cart");
-      }
-    } catch (error) {
-      toast.error(t("failedToAddToCart") || "Failed to add to cart");
+    const result = await addToCart({
+      productId: product._id,
+      product,
+      quantity: 1,
+      size: product.sizes?.[0] || "",
+      color: product.colors?.[0] || "",
+    });
+    if (result.ok) {
+      toast.success(t("productAddedToCart") || "Product added to cart!");
+    } else {
+      toast.error(result.error || t("failedToAddToCart") || "Failed to add to cart");
     }
   };
 

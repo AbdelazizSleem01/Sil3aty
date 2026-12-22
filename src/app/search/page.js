@@ -101,27 +101,11 @@ export default function SearchResultsPage() {
 
   // Handle Add to Cart
   const handleAddToCart = async (productId) => {
-    try {
-      const response = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId,
-          quantity: 1,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to add product to cart");
-      }
-
-      const countResponse = await fetch("/api/cart/count");
-      const countData = await countResponse.json();
-      setCartItemsCount(countData.count || 0);
-
-      toast.success("Product added to cart!");
-    } catch (error) {
-      toast.error(error.message || "Failed to add product to cart");
+    const result = await addToCart({ productId, quantity: 1 });
+    if (result.ok) {
+      toast.success(t("productAddedToCart") || "Product added to cart!");
+    } else {
+      toast.error(result.error || t("failedToAddToCart") || "Failed to add product to cart");
     }
   };
 
