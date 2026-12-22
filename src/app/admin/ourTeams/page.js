@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -225,23 +226,7 @@ export default function OurTeams() {
     <div className="min-h-screen bg-gradient-to-br from-base-100 to-base-200 p-6" dir={isRTL ? "rtl" : "ltr"}>
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary rounded-2xl shadow-lg">
-                <FaUsers className="text-4xl text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-gray-800">
-                  {currentT.teamManagement}
-                </h1>
-                <p className="text-gray-600 mt-2 flex items-center gap-2">
-                  <FaEye className="text-primary" />
-                  {currentT.manageTeam}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
+          <AdminPageHeader icon={FaUsers} title={currentT.teamManagement} subtitle={currentT.manageTeam} actions={<div className="flex gap-4">
               <Link
                 href="/admin/create-employee"
                 className="btn btn-success btn-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center gap-3 px-6 rounded-xl text-white font-bold"
@@ -249,8 +234,7 @@ export default function OurTeams() {
                 <FaUserPlus className="text-lg" />
                 {currentT.addMember}
               </Link>
-            </div>
-          </div>
+            </div>} />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-base-100 rounded-2xl p-6 shadow-lg border border-base-300 text-center">

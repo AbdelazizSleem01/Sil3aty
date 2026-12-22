@@ -1,5 +1,5 @@
-// app/brands/page.js
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Swal from "sweetalert2";
@@ -155,30 +155,13 @@ export default function BrandsPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary rounded-2xl shadow-lg">
-                <FaIndustry className="text-4xl text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-gray-800">
-                  {t("brandsAdmin.title")}
-                </h1>
-                <p className="text-gray-600 mt-2 flex items-center gap-2">
-                  <FaBox className="text-primary" />
-                  {t("brandsAdmin.subtitle")}
-                </p>
-              </div>
-            </div>
-
-            <Link
+          <AdminPageHeader icon={FaIndustry} title={t("brandsAdmin.title")} subtitle={t("brandsAdmin.subtitle")} actions={<Link
               href="/admin/create-brands"
               className="btn btn-primary btn-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center gap-3 px-8 rounded-xl"
             >
               <FaPlus className="text-lg" />
               {t("brandsAdmin.addBrand")}
-            </Link>
-          </div>
+            </Link>} />
 
           {/* Search Bar */}
           <div className="bg-base-100 rounded-2xl p-6 shadow-lg border border-base-300">

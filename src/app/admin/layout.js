@@ -119,17 +119,47 @@ export default function AdminLayout({ children }) {
     }
   ];
 
-  // Helper to find the current active section title
-  const getActiveTitle = () => {
+  // Helper to find the current active section metadata (group, title, icon)
+  const getActiveMeta = () => {
     for (const group of menuItems) {
       for (const item of group.items) {
         if (pathname === item.href || pathname?.startsWith(item.href + "/")) {
-          return item.title;
+          return { group: group.group, title: item.title, Icon: item.icon };
         }
       }
     }
-    return t("adminDashboard") || "Dashboard";
+    if (pathname?.startsWith("/admin/create-category")) {
+      return { group: t("sidebar.storeManagement"), title: t("sidebar.categories"), Icon: Tags };
+    }
+    if (pathname?.startsWith("/admin/create-brands")) {
+      return { group: t("sidebar.storeManagement"), title: t("sidebar.brands"), Icon: Factory };
+    }
+    if (pathname?.startsWith("/admin/create-employee")) {
+      return { group: t("sidebar.customersTeam"), title: t("sidebar.team"), Icon: UserCog };
+    }
+    if (pathname?.startsWith("/admin/user-orders")) {
+      return { group: t("sidebar.sales"), title: t("sidebar.orders"), Icon: ListChecks };
+    }
+    return {
+      group: t("sidebar.navigation"),
+      title: t("adminDashboard") || "Dashboard",
+      Icon: LayoutDashboard,
+    };
   };
+
+  const toggleLanguage = () => {
+    const nextLang = isRTL ? "en" : "ar";
+    try {
+      localStorage.setItem("i18nextLng", nextLang);
+    } catch {}
+    document.cookie = `i18nextLng=${nextLang}; path=/; max-age=31536000; SameSite=Lax`;
+    document.documentElement.lang = nextLang;
+    document.documentElement.dir = nextLang === "ar" ? "rtl" : "ltr";
+    i18n.changeLanguage(nextLang);
+  };
+
+  const activeMeta = getActiveMeta();
+  const ActiveIcon = activeMeta.Icon;
 
   const renderSidebarContent = (collapsedState) => (
     <div className="flex flex-col h-full bg-base-100 overflow-x-hidden">
@@ -206,7 +236,7 @@ export default function AdminLayout({ children }) {
   );
 
   return (
-    <div dir={isRTL ? "rtl" : "ltr"} className="flex min-h-screen bg-base-200">
+    <div dir={isRTL ? "rtl" : "ltr"} className="flex min-h-screen bg-gray-50">
       {/* Desktop Sidebar */}
       <aside className={`hidden lg:flex flex-col border-r border-l border-base-300 h-screen sticky top-0 transition-all duration-300 z-30 ${isCollapsed ? "w-20" : "w-64"}`}>
         <button
@@ -240,21 +270,59 @@ export default function AdminLayout({ children }) {
 
       {/* Main Content Workspace */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header (Hidden on Desktop) */}
-        <header className="lg:hidden h-14 bg-base-100 border-b border-base-300 flex items-center justify-between px-4 sticky top-[72px] z-20 shadow-sm">
-          <div className="flex items-center gap-3">
+        {/* Unified Admin Header (Desktop + Mobile) */}
+        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-gray-200/80 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setIsMobileOpen(true)}
-              className="btn btn-ghost btn-circle btn-sm"
+              aria-label="Open menu"
+              className="lg:hidden btn btn-ghost btn-circle btn-sm text-gray-600 hover:bg-emerald-50 hover:text-emerald-600"
             >
-              <Menu className="w-5 h-5 text-gray-600" />
+              <Menu className="w-5 h-5" />
             </button>
-            <h2 className="text-md font-bold text-gray-800 truncate">{getActiveTitle()}</h2>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+              <ActiveIcon className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-gray-400 truncate leading-tight">
+                {activeMeta.group}
+              </p>
+              <h1 className="text-base sm:text-lg font-bold text-gray-800 truncate leading-snug">
+                {activeMeta.title}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={toggleLanguage}
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-gray-200 bg-gray-50/80 hover:bg-emerald-50 hover:border-emerald-200 text-xs font-semibold text-gray-700 hover:text-emerald-700 transition-colors cursor-pointer"
+              title={isRTL ? "Switch to English" : "التبديل للعربية"}
+            >
+              <Globe className="w-3.5 h-3.5 text-emerald-600" />
+              <span>{isRTL ? "EN" : "العربية"}</span>
+            </button>
+
+            <Link
+              href="/admin/notifications"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-gray-200 bg-gray-50/80 hover:bg-emerald-50 hover:border-emerald-200 text-gray-600 hover:text-emerald-700 transition-colors"
+              title={t("sidebar.notifications")}
+            >
+              <Bell className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="/"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>{isRTL ? "المتجر" : "Store"}</span>
+            </Link>
           </div>
         </header>
 
         {/* Workspace views content */}
-        <main className="flex-grow p-6 md:p-8 overflow-x-hidden animate-fade-in">
+        <main className="flex-grow overflow-x-hidden">
           {children}
         </main>
       </div>

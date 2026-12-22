@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
@@ -278,24 +279,7 @@ export default function AdminReviewsPage() {
     <div className="min-h-screen bg-gradient-to-br from-base-100 to-base-200 p-6" dir={isRTL ? "rtl" : "ltr"}>
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary rounded-2xl shadow-lg">
-                <FaComment className="text-4xl text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-gray-800">
-                  {currentT.reviewManagement}
-                </h1>
-                <p className="text-gray-600 mt-2 flex items-center gap-2">
-                  <FaEye className="text-primary" />
-                  {currentT.manageReviews}
-                </p>
-              </div>
-            </div>
-
-            {/* Removed Refresh Button */}
-          </div>
+          <AdminPageHeader icon={FaComment} title={currentT.reviewManagement} subtitle={currentT.manageReviews} />
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <div className="bg-base-100 rounded-2xl p-6 shadow-lg border border-base-300 text-center">

@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -183,30 +184,13 @@ export default function CategoriesPage() {
     <div className="min-h-screen bg-gradient-to-br from-base-100 to-base-200 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary rounded-2xl shadow-lg">
-                <FaLayerGroup className="text-4xl text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-gray-800">
-                  {t("categoryManagement")}
-                </h1>
-                <p className="text-gray-600 mt-2 flex items-center gap-2">
-                  <FaBox className="text-primary" />
-                  {t("managingCategories")}
-                </p>
-              </div>
-            </div>
-
-            <Link
+          <AdminPageHeader icon={FaLayerGroup} title={t("categoryManagement")} subtitle={t("managingCategories")} actions={<Link
               href="/admin/create-category"
               className="btn btn-primary btn-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center gap-3 px-8 rounded-xl"
             >
               <FaPlus className="text-lg" />
               {t("createCategory")}
-            </Link>
-          </div>
+            </Link>} />
 
           <div className="bg-base-100 rounded-2xl p-6 shadow-lg border border-base-300">
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">

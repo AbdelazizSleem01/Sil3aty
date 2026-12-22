@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -189,33 +190,13 @@ export default function AdminProducts() {
     <div dir={isRTL ? "rtl" : "ltr"} className="min-h-screen bg-gradient-to-br from-base-100 to-base-200 p-6 space-y-8">
       <div className="max-w-7xl mx-auto space-y-6">
         
-        {/* Header Title & Actions */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="p-3.5 bg-primary text-white rounded-2xl shadow-lg">
-              <Package className="w-8 h-8" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-extrabold text-gray-800">
-                {t("productManagement") || "Product Catalog"}
-              </h1>
-              <p className="text-gray-500 mt-1 flex items-center gap-1.5 text-sm">
-                <Eye className="w-4 h-4 text-primary" />
-                {t("manageCatalogInventory") || "Manage catalog, stock levels, and store promotions"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <button
+        <AdminPageHeader icon={Package} title={t("productManagement") || "Product Catalog"} subtitle={t("manageCatalogInventory") || "Manage catalog, stock levels, and store promotions"} actions={<button
               onClick={() => setSelectedProduct("new")}
               className="btn btn-primary rounded-xl flex-1 sm:flex-none gap-2 h-12 shadow-md hover:shadow-lg transition-all"
             >
               <Plus className="w-5 h-5" />
               {t("addProduct") || "Add Product"}
-            </button>
-          </div>
-        </div>
+            </button>} />
 
         {/* Dashboard Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

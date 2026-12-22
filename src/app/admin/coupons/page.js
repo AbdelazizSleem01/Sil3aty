@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -273,18 +274,7 @@ export default function AdminCouponsPage() {
 
   return (
     <div dir={isRTL ? "rtl" : "ltr"} className="p-6 max-w-7xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-gray-800 flex items-center gap-2">
-            <Ticket className="w-8 h-8 text-primary" />
-            {t("couponManagement") || "Coupon Management"}
-          </h1>
-          <p className="text-gray-500 mt-1">
-            {t("couponManagementDescription") || "Create, edit and manage discount codes for your customers"}
-          </p>
-        </div>
-        <button
+      <AdminPageHeader icon={Ticket} title={t("couponManagement") || "Coupon Management"} subtitle={t("couponManagementDescription") || "Create, edit and manage discount codes for your customers"} actions={<button
           onClick={() => {
             resetForm();
             setShowCreateModal(true);
@@ -293,8 +283,7 @@ export default function AdminCouponsPage() {
         >
           <Plus className="w-5 h-5" />
           {t("createNewCoupon") || "Create Coupon"}
-        </button>
-      </div>
+        </button>} />
 
       {/* Stats Dashboard Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
@@ -259,31 +260,14 @@ export default function AdminSubscribersPage() {
     <div className="min-h-screen bg-gradient-to-br from-base-100 to-base-200 p-6" dir={isRTL ? "rtl" : "ltr"}>
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary rounded-2xl shadow-lg">
-                <FaUsers className="text-4xl text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-gray-800">
-                  {currentT.subscriberManagement}
-                </h1>
-                <p className="text-gray-600 mt-2 flex items-center gap-2">
-                  <FaEnvelope className="text-primary" />
-                  {currentT.manageSubscribers}
-                </p>
-              </div>
-            </div>
-
-            <button
+          <AdminPageHeader icon={FaUsers} title={currentT.subscriberManagement} subtitle={currentT.manageSubscribers} actions={<button
               onClick={handleExport}
               className="btn btn-success btn-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center gap-3 px-8 rounded-xl text-white font-bold"
               disabled={subscribers.length === 0}
             >
               <FaDownload className="text-lg" />
               {currentT.exportCsv}
-            </button>
-          </div>
+            </button>} />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-base-100 rounded-2xl p-6 shadow-lg border border-base-300 text-center">

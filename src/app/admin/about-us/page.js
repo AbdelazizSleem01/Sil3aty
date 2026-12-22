@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -503,23 +504,7 @@ export default function AdminAboutUs() {
       <div className="max-w-7xl mx-auto">
         {/* Enhanced Header */}
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-4 bg-gradient-to-r from-primary to-emerald-600 rounded-2xl shadow-xl animate-pulse">
-                <FaEdit className="text-3xl text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-black bg-gradient-to-r from-primary to-emerald-600 bg-clip-text text-transparent">
-                  {currentT.aboutUsEditor}
-                </h1>
-                <p className="text-gray-600 mt-2 flex items-center gap-2">
-                  <FaMagic className="text-primary animate-pulse" />
-                  {currentT.customizeAboutUs}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3">
+          <AdminPageHeader icon={FaEdit} title={currentT.aboutUsEditor} subtitle={currentT.customizeAboutUs} actions={<div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={handleSave}
                 disabled={saving}
@@ -543,8 +528,7 @@ export default function AdminAboutUs() {
                 {currentT.previewPage}
                 <FaExternalLinkAlt className="text-sm" />
               </button>
-            </div>
-          </div>
+            </div>} />
 
           {/* Stats Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">

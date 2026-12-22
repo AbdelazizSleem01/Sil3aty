@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -1120,32 +1121,13 @@ export default function AdminOrdersPage() {
   return (
     <div dir={isRTL ? "rtl" : "ltr"} className={`min-h-screen bg-slate-50/50 p-4 lg:p-8 ${isRTL ? "font-arabic" : ""}`}>
       <div className="max-w-7xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-gradient-to-r from-white via-slate-50/80 to-indigo-50/20 border border-base-300 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="p-4 bg-gradient-to-tr from-primary to-primary/50 text-white rounded-2xl shadow-lg shadow-primary/20">
-              <ShoppingCart className="w-8 h-8" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                {t("adminOrders.title")}
-              </h1>
-              <p className="text-gray-500 mt-1 text-sm">
-                {t("adminOrders.subtitle")}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            <button
+        <AdminPageHeader icon={ShoppingCart} title={t("adminOrders.title")} subtitle={t("adminOrders.subtitle")} actions={<button
               onClick={exportToExcel}
               className="btn bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white border-none shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 rounded-xl px-5 py-3 h-auto font-bold flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
               {t("adminOrders.exportExcel")}
-            </button>
-          </div>
-        </div>
+            </button>} />
 
         {/* Statistics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">

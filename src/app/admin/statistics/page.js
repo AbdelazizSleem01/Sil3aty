@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -152,18 +153,7 @@ export default function StatisticsPage() {
         isRTL ? "font-arabic" : ""
       }`}
     >
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-primary  ">
-            {t("comprehensiveStatistics")}
-          </h1>
-          {lastUpdated && (
-            <p className="text-gray-500 text-sm mt-1">
-              {t("lastUpdated")}: {lastUpdated.toLocaleTimeString()}
-            </p>
-          )}
-        </div>
-      </div>
+      <AdminPageHeader icon={BarChart3} title={t("comprehensiveStatistics")} subtitle={lastUpdated ? `${t("lastUpdated")}: ${lastUpdated.toLocaleTimeString()}` : undefined} />
 
       <div className="space-y-8">
         {/* General Statistics */}

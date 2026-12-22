@@ -1,4 +1,5 @@
 "use client";
+import AdminPageHeader from "../../../../components/AdminPageHeader";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -125,9 +126,7 @@ export default function AdminDashboard() {
     
 
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-800 mb-8">
-          {t("adminDashboard")}
-        </h1>
+        <AdminPageHeader icon={BarChart3} title={t("adminDashboard")} subtitle={isRTL ? "نظرة شاملة على المبيعات والطلبات والنشاط اليومي للمتجر" : "Overview of sales, orders, and daily store activity"} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <DashboardCard
