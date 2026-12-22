@@ -82,6 +82,12 @@ productSchema.pre('save', function(next) {
   next();
 });
 
+productSchema.index({ category: 1, createdAt: -1 });
+productSchema.index({ brand: 1, createdAt: -1 });
+productSchema.index({ isFeatured: 1, createdAt: -1 });
+productSchema.index({ isOnSale: 1, createdAt: -1 });
+productSchema.index({ createdAt: -1, _id: -1 });
+
 const Product = mongoose.models.Product || mongoose.model('Product', productSchema);
 
 export default Product;

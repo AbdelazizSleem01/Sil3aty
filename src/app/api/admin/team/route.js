@@ -47,8 +47,8 @@ export async function POST(request) {
 export async function GET() {
   try {
     await dbConnect();
-    const teamMembers = await ourTeam.find().sort({ createdAt: -1 });
-    return NextResponse.json(teamMembers);
+    const teamMembers = await ourTeam.find().sort({ createdAt: -1 }).lean();
+    return NextResponse.json(teamMembers, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch (error) {
     return NextResponse.json({ message: 'Failed to fetch team members', error: error.message }, { status: 500 });
   }

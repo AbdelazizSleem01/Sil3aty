@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '../../../../../lib/dbConnect';
+import { escapeRegex } from '../../../../../lib/security';
 import Coupon from '../../../../../models/Coupon';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../../../lib/authOptions';
@@ -15,7 +16,7 @@ export async function GET(request) {
 
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get('page')) || 1;
-    const limit = parseInt(searchParams.get('limit')) || 20;
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit')) || 20, 1), 100);
     const search = searchParams.get('search') || '';
     const active = searchParams.get('active');
 
@@ -23,7 +24,8 @@ export async function GET(request) {
 
     const query = {};
     if (search) {
-      query.code = { $regex: search, $options: 'i' };
+      const safeSearch = escapeRegex(search, 50);
+      if (safeSearch) query.code = { $regex: safeSearch, $options: 'i' };
     }
     if (active !== null && active !== undefined) {
       query.active = active === 'true';

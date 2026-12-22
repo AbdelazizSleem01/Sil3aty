@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -626,12 +627,7 @@ export default function BlogsPage() {
                 className="card bg-white/80 backdrop-blur-lg shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 border border-gray-200/50 group rounded-3xl overflow-hidden"
               >
                 <figure className="relative overflow-hidden">
-                  <img
-                    loading="lazy"
-                    src={blog.coverImage}
-                    alt={blog.title}
-                    className="w-full h-48 object-cover transform group-hover:scale-110 transition-transform duration-500"
-                  />
+                  <Image src={blog.coverImage} alt={blog.title || "Blog cover"} width={600} height={192} sizes="(max-width: 768px) 100vw, 33vw" className="w-full h-48 object-cover transform group-hover:scale-110 transition-transform duration-500" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
 
                   {/* Tags Overlay */}

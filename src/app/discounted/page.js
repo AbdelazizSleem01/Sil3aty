@@ -380,14 +380,7 @@ export default function DiscountedProductsPage() {
                       )}
 
                       {product.description && (
-                        <div
-                          className="text-sm text-gray-600 mb-3 line-clamp-2"
-                          dangerouslySetInnerHTML={{
-                            __html:
-                              product.description.substring(0, 100) +
-                              (product.description.length > 100 ? "..." : ""),
-                          }}
-                        />
+                        <p className="text-sm text-gray-600 mb-3 line-clamp-2">{(() => { const plain = product.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(); return plain.length > 100 ? plain.slice(0, 100) + "..." : plain; })()}</p>
                       )}
 
                       {/* Rating */}

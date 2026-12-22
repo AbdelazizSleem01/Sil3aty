@@ -134,33 +134,17 @@ export default function AdminLayout({ children }) {
   const renderSidebarContent = (collapsedState) => (
     <div className="flex flex-col h-full bg-base-100 overflow-x-hidden">
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-base-300">
+      <div className="h-16 flex items-center justify-center px-4 border-b border-base-300">
         {!collapsedState ? (
-          <>
-            <Link href="/admin/dashboard" className="flex items-center gap-2 font-bold text-lg text-primary">
-              <Image src="/images/logo2.png" width={32} height={32} className="w-8 h-8 object-contain" alt="Sil3aty Logo" />
-              <span>{t("name") || "Sil3aty"}</span>
-              <span className="badge badge-xs badge-secondary font-mono">ADMIN</span>
-            </Link>
-            <button
-              onClick={() => setIsCollapsed(true)}
-              className="btn btn-ghost btn-xs btn-circle hidden lg:flex text-gray-400 hover:text-primary"
-            >
-              {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-            </button>
-          </>
+          <Link href="/admin/dashboard" className="flex items-center gap-2.5 font-bold text-lg text-primary w-full">
+            <Image src="/images/logo2.png" width={36} height={36} className="w-9 h-9 object-contain" alt="Sil3aty Logo" />
+            <span>{t("name") || "Sil3aty"}</span>
+            <span className="badge badge-xs badge-secondary font-mono">ADMIN</span>
+          </Link>
         ) : (
-          <div className="flex flex-col items-center justify-center w-full gap-1">
-            <Link href="/admin/dashboard" className="mx-auto">
-              <Image src="/images/logo2.png" width={28} height={28} className="w-7 h-7 object-contain" alt="Logo" />
-            </Link>
-            <button
-              onClick={() => setIsCollapsed(false)}
-              className="btn btn-ghost btn-xs btn-circle hidden lg:flex text-gray-400 hover:text-primary"
-            >
-              {isRTL ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-            </button>
-          </div>
+          <Link href="/admin/dashboard" className="flex items-center justify-center w-full">
+            <Image src="/images/logo2.png" width={40} height={40} className="w-10 h-10 object-contain" alt="Sil3aty Logo" />
+          </Link>
         )}
       </div>
 
@@ -224,7 +208,18 @@ export default function AdminLayout({ children }) {
   return (
     <div dir={isRTL ? "rtl" : "ltr"} className="flex min-h-screen bg-base-200">
       {/* Desktop Sidebar */}
-      <aside className={`hidden lg:flex flex-col border-r border-l border-base-300 h-[calc(100vh-72px)] sticky top-[72px] transition-all duration-300 z-30 ${isCollapsed ? "w-20" : "w-64"}`}>
+      <aside className={`hidden lg:flex flex-col border-r border-l border-base-300 h-screen sticky top-0 transition-all duration-300 z-30 ${isCollapsed ? "w-20" : "w-64"}`}>
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className={`flex items-center justify-center w-7 h-7 rounded-full bg-white border border-base-300 shadow-md text-gray-500 hover:text-primary hover:border-primary transition-all absolute top-4 z-40 cursor-pointer ${
+            isRTL ? "-left-3.5" : "-right-3.5"
+          }`}
+        >
+          {isCollapsed
+            ? (isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />)
+            : (isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />)}
+        </button>
         {renderSidebarContent(isCollapsed)}
       </aside>
 

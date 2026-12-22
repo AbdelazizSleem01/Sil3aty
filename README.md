@@ -1,66 +1,116 @@
-<img width="1358" height="648" alt="image" src="https://github.com/user-attachments/assets/5bcd7318-e9eb-44d1-b1e2-8dd9ebe1234e"/>
+# 🛍️ Sil3aty — منصة تجارة إلكترونية متكاملة
 
-🛍️ E-Commerce Platform Overview
-A comprehensive and modern e-commerce platform built using the latest web technologies, offering a seamless experience for both customers and administrators. The application features a dynamic storefront for users to browse, search, and shop for products, as well as a powerful admin dashboard for managing all aspects of the business.
+**Sil3aty** هو متجر إلكتروني متكامل مبني بأحدث تقنيات الويب باستخدام **Next.js (App Router)** و **MongoDB**، يجمع بين واجهة تسوق سريعة وسلسة للعملاء ولوحة تحكم شاملة لإدارة جميع جوانب المتجر، مع دعم كامل للغتين **العربية والإنجليزية** وتسعير متعدد العملات.
 
-✨ Key Features
-🛒 Customer-Facing Features
-🔍 Advanced Product Search – Easily find products using keywords.
+---
 
-🗂️ Browse by Categories & Brands – Filter products for better navigation.
+## 🎯 ماذا يفعل المتجر؟
 
-🛍️ Intuitive Shopping Cart – Add, remove, or update items in real-time.
+يوفر **Sil3aty** دورة بيع وشراء كاملة عبر الإنترنت:
+- للعميل: تصفح المنتجات، البحث والمقارنة، الإضافة إلى السلة أو المفضلة، استخدام كوبونات الخصم، الدفع الإلكتروني الآمن، وتتبع حالة الطلب خطوة بخطوة.
+- لصاحب المتجر (الإدارة): التحكم الكامل في المنتجات والمخزون، التصنيفات والعلامات التجارية، الطلبات والشحن، الكوبونات، المستخدمين، المحتوى (المدونة وصفحة من نحن وفريق العمل)، بالإضافة إلى إحصائيات المبيعات وتصدير التقارير.
 
-💳 Secure Checkout – Integrated with Stripe for fast and safe payments.
+---
 
-📦 Product Variants – Support for different sizes, colors, etc.
+## ✨ مميزات المتجر
 
-⭐ Ratings & Reviews – Allow customers to review products.
+### 🛒 أولاً: مميزات واجهة العملاء (Storefront)
+- **دعم ثنائي اللغة (عربي / إنجليزي):** واجهة مترجمة بالكامل عبر `i18next` مع التبديل السلس بين اللغتين.
+- **تسعير متعدد العملات:** دعم أسعار المنتجات والخصومات بعملات متعددة (`EGP`، `SAR`، `AED`).
+- **تصفح وتصنيف متقدم:** عرض المنتجات حسب التصنيفات، العلامات التجارية (Brands)، المنتجات المميزة، الأكثر مبيعاً، والعروض والخصومات (مع إمكانية جدولة تاريخ بداية ونهاية الخصم).
+- **بحث متقدم ومقارنة وتوصيات:** البحث الفوري عن المنتجات، صفحة مخصصة لمقارنة المنتجات (`/compare`)، ونظام توصيات للمنتجات.
+- **خيارات متعددة للمنتج (Variants):** دعم المقاسات، الألوان، تعدد الصور مع صورة رئيسية، وتتبع الكمية المتوفرة في المخزون.
+- **سلة التسوق وقائمة المفضلة:** إضافة وتعديل وحذف المنتجات في السلة لحظياً، وحفظ المنتجات المفضلة للرجوع إليها لاحقاً.
+- **نظام الكوبونات والخصومات:** تطبيق أكواد خصم (نسبة مئوية بحد أقصى للخصم أو مبلغ ثابت) مع حساب الإجمالي النهائي تلقائياً.
+- **دفع إلكتروني آمن وتتبع الطلبات:** الدفع عبر **Stripe**، مع توليد رقم تتبع فريد لكل طلب وإمكانية متابعة حالة الطلب والدفع (`/orders` و `/payment-track`).
+- **التقييمات والمدونة والتواصل:** نظام تقييمات ومراجعات للمنتجات، صفحة آراء العملاء، مدونة مقالات تدعم Markdown، الاشتراك في النشرة البريدية، ونماذج التواصل والملاحظات، وصفحات السياسات (الأسئلة الشائعة، الشحن، الاسترجاع، الخصوصية، الشروط والأحكام).
 
-🏷️ Coupon System – Discounts through promo codes.
+### 👨‍💻 ثانياً: مميزات لوحة التحكم (Admin Dashboard)
+- **لوحة إحصائيات وتحليلات شاملة:** رسوم بيانية تفاعلية (`Recharts`) لمتابعة المبيعات والطلبات والنشاط العام للمتجر.
+- **إدارة كاملة للمتجر (CRUD):** إضافة وتعديل وحذف كلٍ من:
+  - المنتجات (مع ضغط الصور ورفعها تلقائياً على Cloudinary)
+  - التصنيفات (Categories)
+  - العلامات التجارية (Brands)
+  - كوبونات الخصم (Coupons)
+- **إدارة الطلبات والشحن:** متابعة الطلبات وتحديث حالاتها (`processing`, `shipped`, `in-transit`, `delivered`, `cancelled`)، وعرض طلبات كل عميل.
+- **إدارة المستخدمين والصلاحيات:** ترقية أو تعديل صلاحيات المستخدمين (Admin / User)، تعطيل أو حذف الحسابات (Soft Delete)، وإعادة تعيين كلمة المرور.
+- **نظام إشعارات فوري للإدارة:** تنبيهات تلقائية عند وصول طلبات جديدة أو تفاعلات مهمة مع إمكانية تعليمها كمقروءة.
+- **إدارة المحتوى والتواصل:** إدارة فريق العمل، صفحة "من نحن"، مراجعات المنتجات، رسائل صفحة التواصل، ملاحظات العملاء، وقائمة مشتركي النشرة البريدية.
+- **تصدير التقارير:** إمكانية تصدير البيانات والتقارير بصيغ **PDF** و **Excel** (`jsPDF`, `xlsx`).
 
-👨‍💻 Admin Dashboard Features
-📊 Interactive Dashboard – Overview of sales, users, and orders.
+---
 
-🛠️ Full CRUD Operations for:
+## ⚙️ كيف يعمل المتجر؟ (آلية العمل)
 
-🧺 Products
+### 1. المعمارية العامة (Architecture)
+يعمل المشروع كتطبيق **Full-Stack** داخل مشروع Next.js واحد:
+- **الواجهة الأمامية (Frontend):** صفحات ومكونات React 19 مبنية بـ Next.js App Router و Tailwind CSS + DaisyUI، مع جلب وتحديث البيانات باستخدام `SWR` و `Axios`.
+- **الواجهة الخلفية (Backend API):** مسارات API داخل `src/app/api/*` تتولى المصادقة، إدارة المنتجات، السلة، الكوبونات، الدفع، الطلبات، ولوحة التحكم.
+- **قاعدة البيانات والوسائط:** اتصال بـ **MongoDB** عبر **Mongoose** (مع تخزين مؤقت للاتصال في `lib/dbConnect.js`)، ورفع الصور على **Cloudinary**، وإرسال البريد الإلكتروني عبر **Nodemailer**.
 
-🏷️ Categories
+### 2. رحلة الطلب من البداية للنهاية (Checkout & Order Flow)
+1. **التسجيل والدخول:** يُنشئ العميل حساباً (مع تشفير كلمة المرور بـ `bcryptjs` وتفعيل البريد الإلكتروني) ويسجل الدخول عبر **NextAuth**.
+2. **التسوق والسلة:** يختار العميل المنتج والمقاس واللون والكمية، فتُحفظ السلة مرتبطة بحسابه في MongoDB، ويمكنه تطبيق كود خصم صالح.
+3. **إنشاء الدفع (Stripe):** عند التوجه لصفحة الدفع (`/checkout`)، يُنشئ الخادم `PaymentIntent` عبر Stripe بقيمة السلة.
+4. **تأكيد الطلب وتحديث المخزون:** بعد إتمام الطلب عبر `/api/orders`، يقوم النظام (مع دعم MongoDB Transactions عند تفعيل Replica Set) بحساب الإجمالي وتطبيق الكوبون، إنشاء سجل الطلب برقم تتبع فريد (`nanoid`) وتاريخ توصيل متوقع، تحديث المخزون، تفريغ السلة، وإرسال إشعار فوري للوحة التحكم.
+5. **المتابعة والتوصيل:** تقوم الإدارة بتحديث حالة الشحن من لوحة التحكم، بينما يتابع العميل حالة طلبه مباشرة من صفحة طلباته أو صفحة التتبع.
 
-🏭 Brands
+### 3. الحماية والأمان (Security)
+- مصادقة الجلسات باستخدام **NextAuth** و **JWT**.
+- حماية تسجيل الدخول بـ **Rate Limiting** (بحد أقصى 3 محاولات في الدقيقة) وقفل مؤقت للحساب لمدة 15 دقيقة بعد 5 محاولات فاشلة.
+- التحقق من حالة الحساب (`active`, `inactive`, `suspended`, `deleted`) وصلاحيات الإدارة (`isAdmin`) قبل السماح بالوصول لمسارات لوحة التحكم.
+- تعقيم محتوى Markdown عبر `rehype-sanitize` لمنع هجمات XSS.
 
-👥 Users (with admin role management)
+---
 
-📈 Order Management – Track, update, and fulfill customer orders.
+## 🛠️ التقنيات المستخدمة (Tech Stack)
 
-📊 Sales Analytics – Visual insights and sales trends.
+| الطبقة | التقنيات |
+| --- | --- |
+| **الإطار والواجهة** | Next.js 16 (App Router), React 19, Tailwind CSS 4, DaisyUI, Framer Motion, Swiper |
+| **اللغات والترجمة** | i18next, react-i18next (العربية والإنجليزية) |
+| **قاعدة البيانات** | MongoDB, Mongoose |
+| **المصادقة والأمان** | NextAuth, JSON Web Tokens (JWT), bcryptjs |
+| **الدفع والخدمات** | Stripe, Cloudinary (إدارة الصور), Nodemailer (البريد الإلكتروني) |
+| **البيانات والتقارير** | SWR, Axios, React Hook Form, Recharts, jsPDF, SheetJS (`xlsx`) |
+| **تحسين محركات البحث** | `next-sitemap`, Metadata & Dynamic Sitemap |
 
-💬 Feedback Handling – Manage user feedback or contact messages.
+---
 
-👨‍👩‍👧‍👦 Team Management – Admin can manage internal team members.
+## 🚀 التشغيل محلياً (Getting Started)
 
-⚙️ Tech Stack
-🧑‍💻 Frontend
-⚛️ Next.js – Fast and SEO-friendly React framework.
+### 1. تثبيت الحزم
+```bash
+npm install
+```
 
-🎨 Tailwind CSS + DaisyUI – Utility-first styling with prebuilt components.
+### 2. إعداد متغيرات البيئة
+أنشئ ملف `.env.local` في جذر المشروع وأضف المتغيرات التالية:
 
-🛠️ Backend
-🟢 Node.js – Server-side JavaScript runtime.
+```env
+MONGODB_URI=your_mongodb_connection_string
+NEXTAUTH_SECRET=your_nextauth_secret
+NEXTAUTH_URL=http://localhost:3000
 
-🚀 Express.js – Fast and minimalist web framework.
+STRIPE_SECRET_KEY=your_stripe_secret_key
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
 
-🗃️ Database
-🍃 MongoDB – NoSQL database with flexible schema.
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
-🔄 Mongoose – Elegant ODM for MongoDB.
+EMAIL_USER=your_gmail_address
+EMAIL_PASSWORD=your_gmail_app_password
+```
 
-🌐 Other Integrations
-🔐 JWT Authentication – Secures routes and user sessions.
+### 3. تشغيل خادم التطوير
+```bash
+npm run dev
+```
+ثم افتح المتصفح على `http://localhost:3000`.
 
-☁️ Cloudinary – Image upload and optimization.
-
-🚀 Getting Started
-This platform is production-ready and fully customizable to suit various types of e-commerce businesses. Whether you’re launching a fashion store, electronics shop, or a niche product line, this solution gives you everything you need to get started quickly and scale effectively.
-
+### 4. البناء للإنتاج
+```bash
+npm run build
+npm start
+```

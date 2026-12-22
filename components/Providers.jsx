@@ -21,10 +21,10 @@ const defaultFetcher = async (url) => {
   return res.json();
 };
 
-export default function Providers({ children, session }) {
+export default function Providers({ children, session, initialLang = "en" }) {
   return (
-    <SessionProvider session={session}>
-      <I18nProvider>
+    <SessionProvider session={session} refetchOnWindowFocus={false}>
+      <I18nProvider initialLang={initialLang}>
         <CurrencyProvider>
           <SWRConfig value={{ 
             fetcher: defaultFetcher,

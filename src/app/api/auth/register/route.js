@@ -1,30 +1,45 @@
-import { NextResponse } from 'next/server';
-import { uploadImages } from '../../../../../lib/cloudinary';
-import dbConnect from '../../../../../lib/dbConnect';
-import User from '../../../../../models/User';
+import { NextResponse } from "next/server";
+import { uploadImages } from "../../../../../lib/cloudinary";
+import dbConnect from "../../../../../lib/dbConnect";
+import User from "../../../../../models/User";
+
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 export async function POST(req) {
   await dbConnect();
 
   try {
     const formData = await req.formData();
-    const name = formData.get('name');
-    const email = formData.get('email');
-    const password = formData.get('password');
-    const profilePictureFile = formData.get('profilePicture');
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const password = String(formData.get("password") || "");
+    const profilePictureFile = formData.get("profilePicture");
 
-    const existingUser = await User.findOne({ email });
+    if (!name || !email || !password) {
+      return NextResponse.json({ error: "All fields are required" }, { status: 400 });
+    }
+
+    if (!PASSWORD_REGEX.test(password)) {
+      return NextResponse.json(
+        {
+          error:
+            "Password must be at least 8 characters and include uppercase, lowercase, number, and special character",
+        },
+        { status: 400 }
+      );
+    }
+
+    const existingUser = await User.findOne({ email }).lean();
     if (existingUser) {
-      return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+      return NextResponse.json({ error: "User already exists" }, { status: 400 });
     }
 
-    let profilePictureUrl = '';
-    if (profilePictureFile) {
+    let profilePictureUrl = "/images/default-avatar.png";
+    if (profilePictureFile && typeof profilePictureFile !== "string" && profilePictureFile.size > 0) {
       const urls = await uploadImages(profilePictureFile);
-      profilePictureUrl = urls[0]; 
+      if (urls[0]) profilePictureUrl = urls[0];
     }
 
-    // Create new user
     const newUser = await User.create({
       name,
       email,
@@ -32,8 +47,18 @@ export async function POST(req) {
       profilePicture: profilePictureUrl,
     });
 
-    return NextResponse.json(newUser, { status: 201 });
+    const safeUser = {
+      _id: newUser._id,
+      name: newUser.name,
+      email: newUser.email,
+      profilePicture: newUser.profilePicture,
+      isAdmin: newUser.isAdmin,
+      status: newUser.status,
+      createdAt: newUser.createdAt,
+    };
+
+    return NextResponse.json(safeUser, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error.message || "Registration failed" }, { status: 500 });
   }
 }

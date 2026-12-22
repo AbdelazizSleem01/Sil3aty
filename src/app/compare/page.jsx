@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useCompare } from "../../../components/CompareContext";
 import { useCart } from "../../../components/CartContext";
@@ -39,10 +40,7 @@ function ProductImageCarousel({ images, name }) {
     <div className="relative w-full h-60 bg-white border border-gray-100 rounded-2xl overflow-hidden group shadow-xs">
       <div className="relative w-full h-full">
         {images.map((imgUrl, idx) => (
-          <img
-            key={imgUrl}
-            src={imgUrl}
-            alt={name}
+          <Image key={imgUrl} src={imgUrl} alt={name || "Product"} fill sizes="(max-width: 768px) 50vw, 25vw"
             className={`absolute inset-0 rounded-2xl w-full h-full object-contain p-4 transition-all duration-500 ease-in-out transform ${
               idx === currentIndex 
                 ? "opacity-100 scale-100 z-10" 
@@ -326,10 +324,7 @@ export default function ComparePage() {
                 <td className="p-6 font-bold text-gray-500 bg-gray-50/30">{t("details") || "Details"}</td>
                 {compareItems.map((product) => (
                   <td key={product._id} className="p-6 text-sm text-gray-600 leading-relaxed max-w-sm">
-                    <div 
-                      dangerouslySetInnerHTML={{ __html: product.description || "-" }} 
-                      className="prose prose-sm max-w-none text-gray-600 text-start"
-                    />
+                    <div className="prose prose-sm max-w-none text-gray-600 text-start">{(product.description || "-").replace(/<[^>]*>/g, " ").trim()}</div>
                   </td>
                 ))}
               </tr>

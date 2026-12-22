@@ -199,15 +199,31 @@ export default function AdminDashboard() {
               <h2 className="text-xl font-semibold text-gray-700 mb-4">
                 {t("orderStatusDistribution") || "Order Status Distribution"}
               </h2>
-              <div className="flex-1 w-full min-h-0">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="w-full h-[280px] min-w-0">
+                <ResponsiveContainer width="100%" height={280} minWidth={0}>
                   <PieChart>
                     <Pie
-                      data={compStats.salesRevenue?.orderStatusChartData || []}
+                      data={(compStats.salesRevenue?.orderStatusChartData || []).map((item) => {
+                        const arMap = {
+                          shipped: "تم الشحن",
+                          processing: "قيد التجهيز",
+                          delivered: "تم التوصيل",
+                          canceled: "ملغي",
+                          cancelled: "ملغي",
+                          successful: "مكتمل",
+                          completed: "مكتمل",
+                          pending: "قيد الانتظار",
+                        };
+                        const key = String(item.name || "").toLowerCase();
+                        return {
+                          ...item,
+                          name: isRTL && arMap[key] ? arMap[key] : item.name,
+                        };
+                      })}
                       cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={90}
+                      cy="46%"
+                      innerRadius={58}
+                      outerRadius={86}
                       paddingAngle={4}
                       dataKey="value"
                     >
@@ -215,8 +231,15 @@ export default function AdminDashboard() {
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => [value, t("orders")]} />
-                    <Legend verticalAlign="bottom" height={36} />
+                    <Tooltip formatter={(value, name) => [value, name]} />
+                    <Legend
+                      verticalAlign="bottom"
+                      iconType="circle"
+                      iconSize={8}
+                      formatter={(value) => (
+                        <span className="mx-1.5 text-xs font-medium text-gray-700">{value}</span>
+                      )}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -227,8 +250,8 @@ export default function AdminDashboard() {
               <h2 className="text-xl font-semibold text-gray-700 mb-4">
                 {t("topSellingProducts") || "Top Selling Products"}
               </h2>
-              <div className="flex-1 w-full min-h-0">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="w-full h-[280px] min-w-0">
+                <ResponsiveContainer width="100%" height={280} minWidth={0}>
                   <BarChart
                     data={(compStats.topProducts || []).slice(0, 5)}
                     margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
@@ -236,7 +259,7 @@ export default function AdminDashboard() {
                     <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke="#9CA3AF" />
                     <YAxis tick={{ fontSize: 10 }} stroke="#9CA3AF" />
                     <Tooltip formatter={(value) => [`$${value.toFixed(2)}`, t("revenue")]} />
-                    <Legend />
+                    <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="mx-1.5 text-xs font-medium text-gray-700">{value}</span>} />
                     <Bar dataKey="revenue" name={t("revenue")} fill="#10B981" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

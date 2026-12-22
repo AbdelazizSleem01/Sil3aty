@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import "../i18n";
@@ -34,6 +34,8 @@ import {
 } from "react-icons/fi";
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/admin");
   const { t, i18n } = useTranslation();
   const { data: session, status } = useSession();
   const { cartItemsCount } = useCart();
@@ -55,17 +57,13 @@ export default function Navbar() {
   };
 
   const changeLanguage = (lang) => {
-    i18n.changeLanguage(lang);
+    if (!["en", "ar"].includes(lang) || lang === i18n.language) return;
+    localStorage.setItem("i18nextLng", lang);
+    document.cookie = `i18nextLng=${lang}; path=/; max-age=31536000; SameSite=Lax`;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = lang;
-    localStorage.setItem("i18nextLng", lang);
+    i18n.changeLanguage(lang);
   };
-
-  useEffect(() => {
-    const savedLang = localStorage.getItem("i18nextLng") || "en";
-    document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = savedLang;
-  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -92,12 +90,15 @@ export default function Navbar() {
     document.body.style.overflow = "unset";
   };
 
+  if (isAdminRoute) return null;
+
   if (status === "loading") {
     return <NavbarSkeleton isScrolled={isScrolled} />;
   }
 
   return (
     <>
+      <div className="h-[4.5rem]" data-navbar-spacer aria-hidden="true" />
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
@@ -412,11 +413,7 @@ function MobileMenu({
             <div className="flex items-center gap-3">
               <div className="relative">
                 {user.profilePicture ? (
-                  <img
-                    src={user.profilePicture}
-                    alt="Profile"
-                    className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
-                  />
+                  <Image src={user.profilePicture} alt="Profile" width={48} height={48} className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" />
                 ) : (
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white font-bold shadow-sm">
                     {user.name?.[0] || user.email?.[0] || "U"}
@@ -670,11 +667,7 @@ function UserAuth({ user, session, isRTL, t }) {
             <div className="p-3 mb-2 bg-gradient-to-br from-emerald-50/50 to-green-50/50 border border-emerald-100/30 rounded-xl flex items-center gap-3">
               <div className="relative flex-shrink-0">
                 {user.profilePicture ? (
-                  <img
-                    src={user.profilePicture}
-                    alt="Profile"
-                    className="w-11 h-11 rounded-full object-cover border border-emerald-200"
-                  />
+                  <Image src={user.profilePicture} alt="Profile" width={44} height={44} className="w-11 h-11 rounded-full object-cover border border-emerald-200" />
                 ) : (
                   <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white font-bold text-sm">
                     {user.name?.[0] || user.email?.[0] || "U"}
@@ -857,11 +850,7 @@ function SearchModal({ isOpen, onClose, t, isRTL }) {
                   }`}
                 >
                   <div className="w-12 h-12 bg-gray-50 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100 shadow-inner">
-                    <img
-                      src={p.images?.[0] || "/placeholder.png"}
-                      alt={p.name}
-                      className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-500"
-                    />
+                    <Image src={p.images?.[0] || "/placeholder.png"} alt={p.name || "Product"} width={48} height={48} className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-500" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-gray-900 truncate hover:text-emerald-600 transition-colors">

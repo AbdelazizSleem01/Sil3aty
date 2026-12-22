@@ -17,11 +17,13 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 
 export default function Footer() {
+  const pathname = usePathname();
   const { t, i18n } = useTranslation();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,6 +52,8 @@ export default function Footer() {
       setLoading(false);
     }
   };
+
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <footer className="relative bg-gradient-to-br w-full from-gray-50 via-emerald-50 to-green-50 text-gray-800 overflow-hidden">

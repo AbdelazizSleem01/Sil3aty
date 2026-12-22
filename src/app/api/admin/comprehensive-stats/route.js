@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '../../../../../lib/dbConnect';
+import { requireAdmin } from '../../../../../lib/security';
 import User from '../../../../../models/User';
 import Order from '../../../../../models/Order';
 import Product from '../../../../../models/Product';
@@ -13,6 +14,8 @@ import Coupon from '../../../../../models/Coupon';
 
 export async function GET() {
   try {
+    const { errorResponse } = await requireAdmin();
+    if (errorResponse) return errorResponse;
     await dbConnect();
 
     const now = new Date();

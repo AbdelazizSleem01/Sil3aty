@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
@@ -164,11 +165,7 @@ export default function WishlistPage() {
                 {/* Image header container */}
                 <div className="relative w-full h-56 bg-white border-b border-gray-50 overflow-hidden flex items-center justify-center p-4">
                   <Link href={`/product/${product._id}`} className="w-full h-full">
-                    <img
-                      src={product.images?.[0] || "/placeholder.png"}
-                      alt={product.name}
-                      className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <Image src={product.images?.[0] || "/placeholder.png"} alt={product.name || "Product"} width={300} height={224} sizes="(max-width: 768px) 100vw, 25vw" className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-500" />
                   </Link>
 
                   {/* Remove button */}

@@ -13,36 +13,43 @@ export async function GET(req) {
   await dbConnect();
   const { searchParams } = new URL(req.url);
   const category = searchParams.get("category");
+  const rawPage = Number.parseInt(searchParams.get("page") || "1", 10);
+  const rawLimit = Number.parseInt(searchParams.get("limit") || "50", 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 50;
+  const skip = (page - 1) * limit;
+
   try {
     const query = {};
     if (category) query.category = category;
 
-    const products = await Product.find(query)
-      .populate("category", "name slug")
-      .populate("brand", "name logo")
-      .lean();
+    const [products, total] = await Promise.all([
+      Product.find(query)
+        .populate("category", "name slug")
+        .populate("brand", "name logo")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Product.countDocuments(query),
+    ]);
 
-    const productsWithReviews = await Promise.all(
-      products.map(async (product) => {
-        const reviews = await Review.find({ product: product._id });
+    const normalized = products.map((product) => ({
+      ...product,
+      images: product.images || [],
+      numReviews: product.numReviews || 0,
+      averageRating: product.averageRating || 0,
+    }));
 
-        const numReviews = reviews.length;
-        const averageRating =
-          numReviews > 0
-            ? reviews.reduce((acc, review) => acc + review.rating, 0) /
-              numReviews
-            : 0;
-
-        return {
-          ...product,
-          images: product.images || [],
-          numReviews,
-          averageRating,
-        };
-      })
-    );
-
-    return NextResponse.json(productsWithReviews, { status: 200 });
+    return NextResponse.json(normalized, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Total-Count": String(total),
+        "X-Page": String(page),
+        "X-Limit": String(limit),
+      },
+    });
   } catch (error) {
     return NextResponse.json(
       { message: "Error fetching products", error: error.message },

@@ -1,31 +1,26 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../../../../lib/authOptions";
 import Order from "../../../../../models/Order";
 import dbConnect from "../../../../../lib/dbConnect";
+import { requireAuth } from "../../../../../lib/security";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, errorResponse } = await requireAuth();
+  if (errorResponse) return errorResponse;
 
   await dbConnect();
 
   try {
     const orders = await Order.find({ user: session.user.id })
-      .populate("items.product")
-      .sort({ createdAt: -1 });
+      .populate("orderItems.product", "name images price")
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(50)
+      .lean();
 
-    return NextResponse.json(orders, { status: 200 });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        error: "Failed to fetch payment tracking data",
-        details: error.message,
-      },
-      { status: 500 }
-    );
+    return NextResponse.json(orders, {
+      status: 200,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch {
+    return NextResponse.json({ error: "Failed to fetch payment tracking data" }, { status: 500 });
   }
 }

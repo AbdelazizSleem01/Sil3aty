@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import * as XLSX from "xlsx";
+
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import {
@@ -965,11 +965,31 @@ export default function AdminOrdersPage() {
   };
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(filteredOrders);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
-    XLSX.writeFile(workbook, "orders.xlsx");
-    toast.success("📊 Orders exported successfully!");
+    const safeCell = (val) => {
+      const s = String(val ?? "").replace(/\r?\n/g, " ");
+      const guarded = /^[=+\-@]/.test(s) ? `'${s}` : s;
+      return `"${guarded.replace(/"/g, '""')}"`;
+    };
+    const headers = ["Order ID", "Customer", "Email", "Phone", "Status", "Total", "Payment", "Date"];
+    const rows = filteredOrders.map((o) => [
+      o._id,
+      `${o.shippingAddress?.firstName || ""} ${o.shippingAddress?.lastName || ""}`.trim(),
+      o.shippingAddress?.email || "",
+      o.shippingAddress?.phone || "",
+      o.status || "",
+      o.finalTotal ?? o.totalPrice ?? 0,
+      o.paymentMethod || "",
+      o.createdAt ? new Date(o.createdAt).toISOString() : "",
+    ]);
+    const csv = "\uFEFF" + [headers, ...rows].map((r) => r.map(safeCell).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "orders.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Orders exported successfully!");
   };
 
   const getStatusColor = (status) => {

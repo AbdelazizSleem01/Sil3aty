@@ -277,7 +277,7 @@ export default function StatisticsPage() {
                 {t("revenueChart")}
               </h3>
               <div className="bg-gradient-to-b from-white to-gray-50 p-4 rounded-xl border border-gray-200">
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={300} minWidth={0}>
                   <AreaChart data={translatedChartData}>
                     <defs>
                       <linearGradient
@@ -337,7 +337,7 @@ export default function StatisticsPage() {
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="bg-gradient-to-b from-white to-gray-50 p-4 rounded-xl border border-gray-200">
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={300} minWidth={0}>
                 <PieChart>
                   <Pie
                     data={translatedPieData}
@@ -477,7 +477,7 @@ export default function StatisticsPage() {
               <h3 className="text-lg font-medium text-gray-700 mb-4">
                 {t("ratingDistribution")}
               </h3>
-              <ResponsiveContainer width="100%" height={250}>
+              <ResponsiveContainer width="100%" height={250} minWidth={0}>
                 <BarChart data={stats.reviewsFeedback.ratingDistribution}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis dataKey="rating" />
@@ -581,7 +581,7 @@ export default function StatisticsPage() {
               <h3 className="text-lg font-medium text-gray-700 mb-4">
                 {t("salesChart")}
               </h3>
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={300} minWidth={0}>
                 <BarChart data={stats.topProducts.slice(0, 5)}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis

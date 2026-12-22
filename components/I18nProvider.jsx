@@ -1,14 +1,17 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import i18n from '../i18n';
+import { useRef } from "react";
+import i18n from "../i18n";
 
-export default function I18nProvider({ children }) {
-  useEffect(() => {
-    if (!i18n.isInitialized) {
-      i18n.init();
+export default function I18nProvider({ children, initialLang = "en" }) {
+  const initialized = useRef(false);
+
+  if (!initialized.current) {
+    initialized.current = true;
+    if (initialLang && i18n.language !== initialLang) {
+      i18n.changeLanguage(initialLang);
     }
-  }, []);
+  }
 
   return children;
 }

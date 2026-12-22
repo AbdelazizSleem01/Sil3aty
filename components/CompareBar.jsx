@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useCompare } from "./CompareContext";
 import { useRouter, usePathname } from "next/navigation";
@@ -70,11 +71,7 @@ export default function CompareBar() {
                 key={item._id}
                 className="relative w-12 h-12 bg-gray-50 border border-gray-100 rounded-2xl overflow-hidden group shadow-sm flex-shrink-0"
               >
-                <img
-                  src={item.images?.[0] || "/placeholder.png"}
-                  alt={item.name}
-                  className="w-full h-full object-cover"
-                />
+                <Image src={item.images?.[0] || "/placeholder.png"} alt={item.name || "Product"} width={48} height={48} className="w-full h-full object-cover" />
                 <button
                   onClick={() => removeFromCompare(item._id)}
                   className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white rounded-2xl transition-opacity duration-200"

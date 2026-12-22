@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "../../../../lib/dbConnect";
 import Category from "../../../../models/Category";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../../../lib/authOptions";
+import { requireAdmin } from "../../../../lib/security";
 import { uploadImages } from "../../../../lib/cloudinary";
 
 
@@ -18,14 +18,16 @@ export async function GET(req) {
       return NextResponse.json(category, { status: 200 });
     }
 
-    const categories = await Category.find().populate("parent");
-    return NextResponse.json(categories, { status: 200 });
+    const categories = await Category.find().populate("parent").lean();
+    return NextResponse.json(categories, { status: 200, headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
 export async function POST(req) {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
   try {
     await dbConnect();
 

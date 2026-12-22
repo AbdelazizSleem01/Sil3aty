@@ -49,4 +49,8 @@ const orderSchema = new mongoose.Schema({
   paidAt: { type: Date },
   status: { type: String, default: 'processing' },
 }, { timestamps: true });
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ createdAt: -1, _id: -1 });
+
 export default mongoose.models.Order || mongoose.model('Order', orderSchema);

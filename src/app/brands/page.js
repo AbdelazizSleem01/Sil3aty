@@ -97,12 +97,7 @@ export default function BrandsPage() {
                       <div className="flex flex-col items-center text-center">
                         <div className="w-24 h-24 mb-4 relative bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-3 group-hover:from-emerald-50 group-hover:to-green-50 transition-all duration-500 shadow-md group-hover:shadow-lg">
                           {brand.logo ? (
-                            <img
-                              loading="lazy"
-                              src={brand.logo}
-                              alt={brand.name}
-                              className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500"
-                            />
+                            <Image src={brand.logo} alt={brand.name || "Brand"} width={96} height={96} sizes="96px" className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
                           ) : (
                             <FaIndustry className="w-full h-full text-gray-400 object-contain group-hover:text-emerald-500 transition-colors duration-500" />
                           )}

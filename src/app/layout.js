@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Cairo } from "next/font/google";
+import { cookies } from "next/headers";
 import { getServerSession } from "next-auth";
 import Providers from "../../components/Providers";
 import Navbar from "../../components/Navbar";
@@ -64,6 +65,8 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
+  const cookieStore = await cookies();
+  const initialLang = cookieStore.get("i18nextLng")?.value === "ar" ? "ar" : "en";
   let session = null;
   try {
     session = await getServerSession(authOptions);
@@ -73,7 +76,7 @@ export default async function RootLayout({ children }) {
   }
 
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={initialLang} dir={initialLang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -94,10 +97,10 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body className={cairo.className} data-theme="Sil3aty">
-        <Providers session={session}>
+        <Providers session={session} initialLang={initialLang}>
           <div className="min-h-screen flex flex-col">
             <Navbar />
-            <main className="flex-grow mt-6">{children}</main>
+            <main className="flex-grow">{children}</main>
             <Footer />
           </div>
           <ToastContainer />

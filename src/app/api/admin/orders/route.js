@@ -1,28 +1,37 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../../../../lib/authOptions";
 import dbConnect from "../../../../../lib/dbConnect";
+import { requireAdmin, parsePagination } from "../../../../../lib/security";
 import Order from "../../../../../models/Order";
 
-export async function GET() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.isAdmin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(request) {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   await dbConnect();
 
   try {
-    const orders = await Order.find({})
-      .populate("orderItems.product")
-      .sort({ createdAt: -1 });
+    const { searchParams } = new URL(request.url);
+    const { page, limit, skip } = parsePagination(searchParams, { defaultLimit: 50, maxLimit: 100 });
 
-    return NextResponse.json(orders);
-  } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to fetch orders", details: error.message },
-      { status: 500 }
-    );
+    const [orders, total] = await Promise.all([
+      Order.find({})
+        .populate("orderItems.product", "name images price")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Order.countDocuments({}),
+    ]);
+
+    return NextResponse.json(orders, {
+      headers: {
+        "Cache-Control": "private, no-store",
+        "X-Total-Count": String(total),
+        "X-Page": String(page),
+        "X-Limit": String(limit),
+      },
+    });
+  } catch {
+    return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 });
   }
 }

@@ -510,7 +510,7 @@ export default function AdminAboutUs() {
               </div>
               <div>
                 <h1 className="text-4xl font-black bg-gradient-to-r from-primary to-emerald-600 bg-clip-text text-transparent">
-                  About Us Editor
+                  {currentT.aboutUsEditor}
                 </h1>
                 <p className="text-gray-600 mt-2 flex items-center gap-2">
                   <FaMagic className="text-primary animate-pulse" />
@@ -532,7 +532,7 @@ export default function AdminAboutUs() {
                     {currentT.saving}
                   </>
                 ) : (
-                  "{currentT.saveChanges}"
+                  currentT.saveChanges
                 )}
               </button>
               <button
@@ -1203,7 +1203,7 @@ export default function AdminAboutUs() {
                               <button
                                 onClick={() => copyToClipboard(member.image)}
                                 className="btn btn-sm btn-outline hover:scale-105 transition-transform"
-                                title="{currentT.copyUrl}"
+                                title={currentT.copyUrl}
                               >
                                 {copiedUrl === member.image ? (
                                   <FaCheck className="text-green-500" />

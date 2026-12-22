@@ -557,13 +557,7 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
                                   <Eye className="w-4 h-4 text-secondary" />
                                   {isRTL ? "الوصف المختصر:" : "Description:"}
                                 </h4>
-                                <div
-                                  className="text-xs text-gray-600 prose prose-sm max-w-none bg-base-100 p-3 rounded-xl border border-base-200"
-                                  dangerouslySetInnerHTML={{
-                                    __html: product.description ||
-                                    `<p class="text-gray-400 italic">${isRTL ? "لا يوجد وصف متاح لهذا المنتج حالياً." : "No description available."}</p>`
-                                  }}
-                                />
+                                <div className="text-xs text-gray-600 bg-base-100 p-3 rounded-xl border border-base-200">{product.description ? product.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : <p className="text-gray-400 italic">{isRTL ? "لا يوجد وصف متاح لهذا المنتج حالياً." : "No description available."}</p>}</div>
                               </div>
                             </div>
                           </td>
