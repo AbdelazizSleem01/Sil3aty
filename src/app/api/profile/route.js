@@ -128,10 +128,10 @@ export async function POST(req) {
     const updatedUser = await User.findByIdAndUpdate(
       session.user.id,
       { profilePicture: uploadedUrls[0] },
-      { new: true }
+      { returnDocument: "after" }
     ).select("-password");
 
-    return NextResponse.json(updatedUser, { status: 200 });
+    return NextResponse.json({ ...updatedUser.toObject(), url: updatedUser.profilePicture }, { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { error: error.message || "Upload failed" },

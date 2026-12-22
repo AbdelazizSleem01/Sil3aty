@@ -76,16 +76,14 @@ export default function LoginPage() {
       <div className="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-emerald-100/80 overflow-hidden grid grid-cols-1 md:grid-cols-12">
         {/* Side Brand Panel */}
         <div className="md:col-span-5 bg-gradient-to-br from-emerald-600 via-green-600 to-emerald-700 text-white p-6 md:p-8 flex flex-col justify-between">
-          <div>
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm mb-4">
+          <div className="flex items-center gap-3.5">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm shrink-0">
               <Sparkles className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">
-              {t("welcomeBack")}
-            </h1>
-            <p className="text-emerald-100 text-sm leading-relaxed">
-              {t("signInToYourAccount")}
-            </p>
+            <div className="min-w-0">
+              <h1 className="text-xl md:text-2xl font-bold tracking-tight leading-tight">{t("welcomeBack")}</h1>
+              <p className="text-emerald-100 text-xs sm:text-sm mt-0.5 leading-relaxed">{t("signInToYourAccount")}</p>
+            </div>
           </div>
 
           <div className="my-6 flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 p-3.5 text-xs text-emerald-50">

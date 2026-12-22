@@ -252,20 +252,26 @@ export default function ProfilePage() {
       });
 
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || t("uploadFailed"));
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || errData.message || t("uploadFailed"));
       }
 
       const data = await res.json();
-      setUser((prev) => ({ ...prev, profilePicture: data.url }));
+      const newImageUrl = data.profilePicture || data.url;
+      setUser((prev) => ({ ...prev, profilePicture: newImageUrl }));
 
-      await session.update();
+      if (typeof update === "function") {
+        await update({ image: newImageUrl });
+      }
 
-      await update({ image: data.url });
-
-      toast.success(t("profilePictureUpdated"));
+      toast.success(t("profilePictureUpdated") || "Profile picture updated!");
     } catch (error) {
-      toast.error(t("failProfilePictureUpdate"));
+      toast.error(
+        error?.message ||
+          (i18n.language === "ar"
+            ? "فشل تحديث الصورة الشخصية"
+            : "Failed to update profile picture")
+      );
     } finally {
       setUploadingImage(false);
     }

@@ -31,6 +31,15 @@ i18n.use(initReactI18next).init({
 
         // === Navigation & Header ===
         name: "Sil3aty",
+        manageYourProfile: "Manage your personal information and security settings",
+        updateFailed: "Failed to update profile",
+        failPasswordUpdate: "Failed to update password",
+        failProfilePictureUpdate: "Failed to update profile picture",
+        bookmarkedArticles: "Bookmarked Articles",
+        noBookmarkedArticles: "No bookmarked articles yet",
+        startExploringAndBookmark: "Start exploring our blog and bookmark your favorite articles",
+        saved: "Saved",
+        authorUnknown: "Unknown Author",
         home: "Home",
         about: "About",
         blogs: "Blogs",
@@ -1250,6 +1259,15 @@ i18n.use(initReactI18next).init({
 
         // === Navigation & Header ===
         name: "سلعتى",
+        manageYourProfile: "إدارة معلوماتك الشخصية وإعدادات الأمان",
+        updateFailed: "فشل تحديث الملف الشخصي",
+        failPasswordUpdate: "فشل تحديث كلمة المرور",
+        failProfilePictureUpdate: "فشل تحديث الصورة الشخصية",
+        bookmarkedArticles: "المقالات المحفوظة",
+        noBookmarkedArticles: "لا توجد مقالات محفوظة بعد",
+        startExploringAndBookmark: "ابدأ باستكشاف المدونة واحفظ مقالاتك المفضلة للرجوع إليها لاحقاً",
+        saved: "محفوظ",
+        authorUnknown: "كاتب غير معروف",
         home: "الرئيسية",
         about: "من نحن",
         blogs: "المدونة",
