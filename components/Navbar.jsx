@@ -1,8 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
-import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import {
+  useSession,
+  signOut } from "next-auth/react";
+import { useEffect,
+  useState } from "react";
+import { useRouter,
+  usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useStoreSettings } from "./StoreSettingsContext";
 import { useCurrency } from "./CurrencyContext";
@@ -33,6 +37,7 @@ import {
   FiAward,
   FiLock,
   FiHeart,
+  FiLogOut,
 } from "react-icons/fi";
 
 export default function Navbar() {
@@ -103,15 +108,15 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="h-[4.5rem]" data-navbar-spacer aria-hidden="true" />
+      <div className="h-14 md:h-16" data-navbar-spacer aria-hidden="true" />
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-gray-100 ${
           isScrolled
-            ? "bg-white/95 backdrop-blur-lg shadow-lg h-16 py-2"
-            : "bg-white/90 backdrop-blur-sm shadow-md h-[4.5rem] py-3"
+            ? "bg-white/95 backdrop-blur-lg shadow-sm h-14 md:h-15"
+            : "bg-white/95 backdrop-blur-md h-14 md:h-16"
         }`}
       >
-        <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 h-full">
           <div className="flex items-center justify-between h-full">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-1.5 group shrink-0">
@@ -122,7 +127,7 @@ export default function Navbar() {
                   height={40}
                   priority
                   alt={storeName}
-                  className="h-9 sm:h-10 w-auto object-contain"
+                  className="h-7 sm:h-9 w-auto object-contain"
                 />
               ) : (
                 <span className="text-xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight">
@@ -296,17 +301,36 @@ export default function Navbar() {
               </div>
             </div>
 
-            <button
-              onClick={openMobileMenu}
-              className="md:hidden p-2 text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all relative"
-            >
-              <FiMenu size={20} />
-              {cartItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
-                  {cartItemsCount}
-                </span>
-              )}
-            </button>
+            <div className="flex md:hidden items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setIsSearchModalOpen(true)}
+                aria-label={t("searchForAnything")}
+                className="p-2 text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
+              >
+                <FiSearch size={19} />
+              </button>
+              <Link
+                href="/cart"
+                aria-label={t("shoppingCart")}
+                className="relative p-2 text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
+              >
+                <FiShoppingCart size={19} />
+                {cartItemsCount > 0 && (
+                  <span className="absolute top-0.5 right-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center">
+                    {cartItemsCount > 99 ? "99+" : cartItemsCount}
+                  </span>
+                )}
+              </Link>
+              <button
+                type="button"
+                onClick={openMobileMenu}
+                aria-label={t("menu")}
+                className="p-2 text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
+              >
+                <FiMenu size={21} />
+              </button>
+            </div>
           </div>
         </div>
       </nav>
@@ -393,245 +417,268 @@ function MobileMenu({
   changeLanguage,
 }) {
   const { wishlistCount } = useWishlist();
+  const { settings } = useStoreSettings();
+  const { currency, changeCurrency } = useCurrency();
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
+
   return (
-    <div
-      className={`fixed inset-y-0 ${
-        isRTL ? "left-0" : "right-0"
-      } w-full bg-white shadow-2xl transform transition-transform duration-300 z-50 ${
-        isOpen
-          ? "translate-x-0"
-          : isRTL
-          ? "-translate-x-full"
-          : "translate-x-full"
-      }`}
-    >
-      <div className="flex flex-col h-full">
-        <div className="flex items-center justify-between p-4 border-b border-gray-300 bg-gradient-to-r from-emerald-50 to-green-50">
-          <h2 className="font-bold text-gray-800">{t("menu")}</h2>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg text-gray-600 hover:text-red-600 hover:bg-red-50 transition-all"
-          >
-            <FiX size={20} />
-          </button>
-        </div>
+    <>
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 transition-opacity md:hidden"
+        />
+      )}
+      <div
+        dir={isRTL ? "rtl" : "ltr"}
+        className={`fixed inset-y-0 ${
+          isRTL ? "right-0 rounded-l-3xl" : "left-0 rounded-r-3xl"
+        } w-[84vw] max-w-[320px] bg-white shadow-2xl transform transition-transform duration-300 ease-out z-50 md:hidden ${
+          isOpen
+            ? "translate-x-0"
+            : isRTL
+            ? "translate-x-full"
+            : "-translate-x-full"
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-gray-100">
+            <Link href="/" onClick={onClose} className="flex items-center gap-2 min-w-0">
+              {settings.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  width={36}
+                  height={36}
+                  alt={storeName}
+                  className="h-8 w-auto object-contain"
+                />
+              ) : null}
+              <span className="font-extrabold text-base text-emerald-600 truncate">
+                {storeName}
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close menu"
+              className="w-8 h-8 rounded-full bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 flex items-center justify-center transition-colors"
+            >
+              <FiX size={18} />
+            </button>
+          </div>
 
-        <div className="p-3 border-b border-gray-3">
-          <button
-            onClick={() => {
-              setIsSearchModalOpen(true);
-              onClose();
-            }}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 transition-all"
-          >
-            <FiSearch size={18} />
-            {t("searchForAnything")}
-          </button>
-        </div>
-
-        {session && (
-          <div className="p-4 border-b bg-gradient-to-r from-gray-50 to-emerald-50">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                {user.profilePicture ? (
-                  <Image src={user.profilePicture} alt="Profile" width={48} height={48} className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" />
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white font-bold shadow-sm">
-                    {user.name?.[0] || user.email?.[0] || "U"}
-                  </div>
-                )}
-                <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
-              </div>
-              <div>
-                <p className="font-bold text-gray-900 truncate max-w-40">
-                  {user.name || "User"}
-                </p>
-                <p className="text-xs text-gray-600 truncate max-w-40">
-                  {user.email}
-                </p>
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
+            {/* Compact User Card */}
+            {session ? (
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                <div className="relative w-10 h-10 shrink-0">
+                  {user.profilePicture ? (
+                    <Image
+                      src={user.profilePicture}
+                      alt="Profile"
+                      width={40}
+                      height={40}
+                      className="w-10 h-10 rounded-full object-cover border border-emerald-200"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">
+                      {user.name?.[0] || user.email?.[0] || "U"}
+                    </div>
+                  )}
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold text-sm text-gray-900 truncate">{user.name}</p>
+                  <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
+                </div>
                 {session.user.isAdmin && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                    <FiAward size={10} />
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">
                     {t("admin")}
                   </span>
                 )}
               </div>
-            </div>
-          </div>
-        )}
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  onClick={onClose}
+                  className="btn btn-sm h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-0 font-semibold"
+                >
+                  {t("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={onClose}
+                  className="btn btn-sm h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 border-0 font-semibold"
+                >
+                  {isRTL ? "إنشاء حساب" : "Register"}
+                </Link>
+              </div>
+            )}
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          <div>
-            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-              {t("navigation")}
-            </h3>
-            <div className="space-y-1">
-              <MobileNavLink
-                href="/"
-                icon={<FiHome size={18} />}
-                onClick={onClose}
+            {/* Quick Language & Currency Pill */}
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-gray-50 border border-gray-100">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => changeLanguage("ar")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    i18n.language === "ar"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "text-gray-600 hover:bg-white"
+                  }`}
+                >
+                  العربية
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeLanguage("en")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    i18n.language === "en"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "text-gray-600 hover:bg-white"
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+              <select
+                aria-label={isRTL ? "العملة" : "Currency"}
+                value={currency}
+                onChange={(e) => changeCurrency(e.target.value)}
+                className="w-[64px] h-7 px-1.5 text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:border-emerald-500"
               >
+                <option value="EGP">{isRTL ? "ج.م" : "EGP"}</option>
+                <option value="SAR">{isRTL ? "ر.س" : "SAR"}</option>
+                <option value="AED">{isRTL ? "د.إ" : "AED"}</option>
+              </select>
+            </div>
+
+            {/* Main Links */}
+            <div className="space-y-0.5">
+              <MobileNavLink href="/" icon={<FiHome size={17} />} onClick={onClose}>
                 {t("home")}
               </MobileNavLink>
-              <MobileNavLink
-                href="/about-us"
-                icon={<FiInfo size={18} />}
-                onClick={onClose}
-              >
-                {t("about")}
+              <MobileNavLink href="/product" icon={<FiPackage size={17} />} onClick={onClose}>
+                {t("products")}
               </MobileNavLink>
-              <MobileNavLink
-                href="/blogs"
-                icon={<FiFileText size={18} />}
-                onClick={onClose}
-              >
+
+              {/* Collapsible Categories Accordion */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setCategoriesOpen((prev) => !prev)}
+                  className="w-full flex items-center justify-between px-3 py-2.5 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-xl transition-all"
+                >
+                  <span className="flex items-center gap-2.5 font-medium text-sm">
+                    <FiGrid size={17} />
+                    <span>{t("categories")}</span>
+                    {categories.length > 0 && (
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 font-semibold">
+                        {categories.length}
+                      </span>
+                    )}
+                  </span>
+                  <FiChevronDown
+                    size={16}
+                    className={`text-gray-400 transition-transform duration-200 ${
+                      categoriesOpen ? "rotate-180 text-emerald-600" : ""
+                    }`}
+                  />
+                </button>
+
+                {categoriesOpen && (
+                  <div className="mt-1 ms-4 ps-3 border-s border-gray-200 space-y-0.5">
+                    {categories.length > 0 ? (
+                      categories.map((cat) => (
+                        <Link
+                          key={cat._id}
+                          href={`/category?cat=${cat.slug}`}
+                          onClick={onClose}
+                          className="flex items-center gap-2 px-2.5 py-2 text-sm text-gray-600 hover:text-emerald-600 hover:bg-emerald-50/70 rounded-lg transition-colors"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="truncate">{(isRTL && cat.nameAr) || cat.name}</span>
+                        </Link>
+                      ))
+                    ) : (
+                      <p className="px-2.5 py-2 text-xs text-gray-400">
+                        {categoriesLoading ? (isRTL ? "جاري التحميل..." : "Loading...") : t("noCategoriesAvailable")}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <MobileNavLink href="/blogs" icon={<FiFileText size={17} />} onClick={onClose}>
                 {t("blogs")}
               </MobileNavLink>
-              <MobileNavLink
-                href="/contact"
-                icon={<FiPhone size={18} />}
-                onClick={onClose}
-              >
+              <MobileNavLink href="/about-us" icon={<FiInfo size={17} />} onClick={onClose}>
+                {t("about")}
+              </MobileNavLink>
+              <MobileNavLink href="/contact" icon={<FiPhone size={17} />} onClick={onClose}>
                 {t("contact")}
               </MobileNavLink>
             </div>
-          </div>
 
-          <div>
-            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-              {t("categories")}
-            </h3>
-            <div className="space-y-1 pl-3 border-l border-gray-200">
-              {categories.length > 0 ? (
-                categories.map((cat) => (
-                  <Link
-                    key={cat._id}
-                    href={`/product?category=${cat.slug}`}
-                    className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-all"
-                    onClick={onClose}
-                  >
-                    <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
-                    {cat.name}
-                  </Link>
-                ))
-              ) : (
-                <div className="px-3 py-2 text-xs text-gray-500 italic">
-                  {categoriesLoading ? (isRTL ? "جاري التحميل..." : "Loading...") : t("noCategoriesAvailable")}
-                </div>
+            {/* Account & Shortcuts */}
+            <div className="pt-2 border-t border-gray-100 space-y-0.5">
+              <Link
+                href="/wishlist"
+                onClick={onClose}
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-xl transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <FiHeart size={17} />
+                  <span>{t("yourWishlist") || (isRTL ? "المفضلة" : "Wishlist")}</span>
+                </span>
+                {wishlistCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              {session && (
+                <>
+                  <MobileNavLink href="/profile" icon={<FiUser size={17} />} onClick={onClose}>
+                    {t("myProfile")}
+                  </MobileNavLink>
+                  <MobileNavLink href="/orders" icon={<FiPackage size={17} />} onClick={onClose}>
+                    {t("myOrders")}
+                  </MobileNavLink>
+                  {session.user.isAdmin && (
+                    <MobileNavLink href="/admin/dashboard" icon={<FiBarChart2 size={17} />} onClick={onClose}>
+                      {t("adminDashboard")}
+                    </MobileNavLink>
+                  )}
+                </>
               )}
             </div>
           </div>
 
-          <div className="h-6 w-px bg-gray-300 mx-1"></div>
-
-          <div className="flex items-center gap-1 ml-1">
-            <button
-              onClick={() => changeLanguage("en")}
-              className={`p-1.5 rounded-lg text-xs font-medium transition-all ${
-                i18n.language === "en"
-                  ? "bg-emerald-100 text-emerald-700"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => changeLanguage("ar")}
-              className={`p-1.5 rounded-lg text-xs font-medium transition-all ${
-                i18n.language === "ar"
-                  ? "bg-emerald-100 text-emerald-700"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              العربية
-            </button>
-          </div>
-
-
+          {/* Footer Sign Out */}
           {session && (
-            <div>
-              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                {t("account")}
-              </h3>
-              <div className="space-y-1">
-                <MobileNavLink
-                  href="/profile"
-                  icon={<FiUser size={18} />}
-                  onClick={onClose}
-                >
-                  {t("myProfile")}
-                </MobileNavLink>
-                <MobileNavLink
-                  href="/orders"
-                  icon={<FiPackage size={18} />}
-                  onClick={onClose}
-                >
-                  {t("myOrders")}
-                </MobileNavLink>
-                {session.user.isAdmin && (
-                  <MobileNavLink
-                    href="/admin/dashboard"
-                    icon={<FiBarChart2 size={18} />}
-                    onClick={onClose}
-                  >
-                    {t("adminDashboard")}
-                  </MobileNavLink>
-                )}
-              </div>
+            <div className="p-3 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  signOut({ callbackUrl: "/" });
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-sm transition-colors"
+              >
+                <FiLogOut size={16} />
+                <span>{t("signOut") || (isRTL ? "تسجيل الخروج" : "Sign Out")}</span>
+              </button>
             </div>
           )}
-
-          <div className="pt-3 border-t border-gray-200 space-y-2">
-            <Link
-              href="/wishlist"
-              className="flex items-center justify-between px-3 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-lg transition-all"
-              onClick={onClose}
-            >
-              <div className="flex items-center gap-2">
-                <FiHeart size={18} />
-                <span className="font-medium">{t("yourWishlist") || "My Wishlist"}</span>
-              </div>
-              {wishlistCount > 0 && (
-                <span className="bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/cart"
-              className="flex items-center justify-between px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-all"
-              onClick={onClose}
-            >
-              <div className="flex items-center gap-2">
-                <FiShoppingCart size={18} />
-                <span className="font-medium">{t("shoppingCart")}</span>
-              </div>
-              {cartItemsCount > 0 && (
-                <span className="bg-emerald-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                  {cartItemsCount > 99 ? "99+" : cartItemsCount}
-                </span>
-              )}
-            </Link>
-
-            {!session ? (
-              <Link
-                href="/login"
-                className="btn btn-primary flex items-center justify-center gap-2 px-3 py-2.5 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-lg hover:from-emerald-600 hover:to-green-700 transition-all"
-                onClick={onClose}
-              >
-                <FiLock size={18} />
-                <span className="font-medium">{t("login")}</span>
-              </Link>
-            ) : (
-              <div className="px-3 py-2">
-                <SignOutButton mobile />
-              </div>
-            )}
-          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -816,13 +863,13 @@ function SearchModal({ isOpen, onClose, t, isRTL }) {
       dir={isRTL ? "rtl" : "ltr"}
     >
       <div
-        className="bg-white/95 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden transform scale-95 animate-scaleUp"
+        className="bg-white border border-gray-100 rounded-2xl sm:rounded-3xl shadow-2xl w-[92vw] max-w-lg sm:max-w-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
-            <span className="h-6 w-2 rounded-full bg-emerald-500"></span>
-            {t("searchProducts")}
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-gray-100">
+          <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+            <FiSearch className="text-emerald-600 shrink-0" size={18} />
+            <span>{isRTL ? "البحث في المنتجات" : "Search Products"}</span>
           </h2>
           <button
             onClick={onClose}
@@ -832,15 +879,15 @@ function SearchModal({ isOpen, onClose, t, isRTL }) {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           <div className="relative">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && goToSearch()}
-              placeholder={t("searchPlaceholder")}
-              className={`w-full h-14 bg-gray-50/50 border border-gray-200/80 rounded-2xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 transition-all duration-300 text-base ${
+              placeholder={isRTL ? "ابحث عن منتج أو فئة..." : "Search products or categories..."}
+              className={`w-full h-12 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 transition-all duration-300 text-base ${
                 isRTL ? "pr-12 pl-4 text-right" : "pl-12 pr-4 text-left"
               }`}
               autoFocus

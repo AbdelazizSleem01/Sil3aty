@@ -38,6 +38,12 @@ body {
   color-scheme: light;
 }
 
+@layer base {
+  *, ::before, ::after {
+    border-color: #e5e7eb;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

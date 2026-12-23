@@ -1489,6 +1489,8 @@ i18n.use(initReactI18next).init({
     },
     ar: {
       translation: {
+      orderPlaced: "تم الطلب",
+      priceDetails: "تفاصيل السعر",
       maximumDiscount: "الحد الأقصى للخصم",
       usageLimit: "حد الاستخدام",
       activateCouponHint: "فعّل هذا الكوبون ليتمكن العملاء من استخدامه عند الدفع",

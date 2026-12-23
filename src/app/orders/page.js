@@ -6,6 +6,7 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
 import { useCurrency } from "../../../components/CurrencyContext";
+import { translateColor } from "../../../lib/colorLabels";
 import { Truck, Copy } from "lucide-react";
 
 function OrderTrackingTimeline({ status, isRTL, t }) {
@@ -97,6 +98,23 @@ export default function OrdersPage() {
   const { t, i18n } = useTranslation();
   const { formatPrice } = useCurrency();
   const isRTL = i18n.language === "ar";
+  const formatStatusLabel = (st) => {
+    const key = String(st || "").toLowerCase();
+    const map = isRTL
+      ? { pending: "قيد الانتظار", processing: "قيد التجهيز", shipped: "تم الشحن", "in-transit": "في الطريق", delivered: "تم التوصيل", cancelled: "ملغي", canceled: "ملغي" }
+      : { pending: "Pending", processing: "Processing", shipped: "Shipped", "in-transit": "In Transit", delivered: "Delivered", cancelled: "Cancelled", canceled: "Cancelled" };
+    return map[key] || st;
+  };
+  const formatPaymentLabel = (m) => {
+    const key = String(m || "").toLowerCase();
+    if (key === "cash_on_delivery" || key === "cod") return isRTL ? "الدفع عند الاستلام" : "Cash on Delivery";
+    if (key === "stripe" || key === "card") return isRTL ? "البطاقة البنكية" : "Card (Stripe)";
+    return m;
+  };
+  const formatCarrierLabel = (c) => {
+    if (isRTL && String(c || "").toLowerCase() === "local delivery") return "توصيل محلي";
+    return c || (isRTL ? "توصيل محلي" : "Local Delivery");
+  };
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -206,7 +224,7 @@ export default function OrdersPage() {
                 {/* Order Header */}
                 <div className="flex justify-between items-center mb-4">
                   <h2 className="text-xl font-semibold">
-                    Order #{order._id.slice(-6).toUpperCase()}
+                    {isRTL ? "طلب" : "Order"} #{order._id.slice(-6).toUpperCase()}
                   </h2>
                   <span
                     className={`badge ${
@@ -217,7 +235,7 @@ export default function OrdersPage() {
                         : "badge-error"
                     }`}
                   >
-                    {order.status}
+                    {formatStatusLabel(order.status)}
                   </span>
                 </div>
 
@@ -262,13 +280,13 @@ export default function OrdersPage() {
 
                       <div>
                         <p className="text-sm text-gray-500">{t("carrier")}</p>
-                        <p className="font-medium">{order.tracking.carrier}</p>
+                        <p className="font-medium">{formatCarrierLabel(order.tracking.carrier)}</p>
                       </div>
 
                       <div>
                         <p className="text-sm text-gray-500">{t("status")}</p>
                         <p className="font-medium capitalize">
-                          {order.tracking.status}
+                          {formatStatusLabel(order.tracking.status)}
                         </p>
                       </div>
 
@@ -359,7 +377,7 @@ export default function OrdersPage() {
                     </p>
                     <p className="text-gray-400">
                       {order.shippingAddress.city},{" "}
-                      {order.shippingAddress.country}{" "}
+                      {order.shippingAddress.country === "EG" ? (isRTL ? "مصر" : "Egypt") : order.shippingAddress.country}{" "}
                       {order.shippingAddress.postalCode}
                     </p>
                     <p className="text-gray-400">
@@ -373,7 +391,7 @@ export default function OrdersPage() {
                     </h3>
                     <p className="text-gray-400">
                       {t("method")}:{" "}
-                      <span className="font-medium">{order.paymentMethod}</span>
+                      <span className="font-medium">{formatPaymentLabel(order.paymentMethod)}</span>
                     </p>
                     <p className="text-gray-400">
                       {t("status")}:{" "}
@@ -406,7 +424,7 @@ export default function OrdersPage() {
                         <div className="flex-1">
                           <p className="font-medium">{item.name}</p>
                           <p className="text-sm text-gray-400">
-                            {item.size} / {item.color}
+                            {[item.size, translateColor(item.color, isRTL)].filter(Boolean).join(" / ")}
                           </p>
                           <p className="text-sm">
                             {item.qty} × {formatPrice(item.price)}
@@ -418,7 +436,7 @@ export default function OrdersPage() {
                 </div>
 
                 {/* Order Summary */}
-                <div className="mt-6 pt-4 border-t">
+                <div className="mt-6 pt-4 border-t border-gray-200/70">
                   <h3 className="text-lg font-semibold mb-4">
                     {t("orderSummary")}
                   </h3>
@@ -444,18 +462,12 @@ export default function OrdersPage() {
                       </div>
                     )}
 
-                    <div className="flex justify-between font-bold pt-2 border-t mt-2">
+                    <div className="flex justify-between font-bold pt-3 border-t border-gray-200/70 mt-2">
                       <span>{t("total")}:</span>
                       <span className="text-primary">
                         {formatPrice(order.finalTotal || order.totalPrice)}
                       </span>
                     </div>
-                  </div>
-                  <div className="flex justify-between items-center mt-4 pt-2 border-t">
-                    <p className="text-lg font-semibold">{t("total")}</p>
-                    <p className="text-lg font-semibold">
-                      {formatPrice(order.totalPrice)}
-                    </p>
                   </div>
                 </div>
               </div>

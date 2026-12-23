@@ -358,140 +358,150 @@ export default function HomePage() {
         isRTL ? "font-arabic rtl-text" : ""
       }`}
     >
-      <section className="relative min-h-screen pt-8 flex items-center justify-center bg-gradient-to-br from-green-50 via-emerald-50 to-teal-100 overflow-hidden">
-        <div className="absolute inset-0" style={{ backgroundImage: `url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMSIgZmlsbD0iIzEwYTE0MCIgZmlsbC1vcGFjaXR5PSIwLjEiLz4KPC9zdmc+")`, backgroundSize: '60px 60px', opacity: 0.4 }}>
-        </div>
-
-        <div className="absolute top-1/4 -left-32 w-96 h-96 bg-gradient-to-r from-green-200 to-emerald-300 rounded-full mix-blend-multiply opacity-40 animate-float-slow"></div>
-        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-gradient-to-r from-emerald-200 to-emerald-300 rounded-full mix-blend-multiply opacity-40 animate-float-slow delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-r from-emerald-100 to-emerald-200 rounded-full mix-blend-multiply opacity-30 animate-pulse-slow"></div>
-
-        <div className="absolute inset-0">
-          {dots.map((dot, i) => (
-            <div
-              key={i}
-              className="absolute w-2 h-2 bg-green-400 rounded-full opacity-20 animate-float"
-              style={{
-                left: dot.left,
-                top: dot.top,
-                animationDelay: dot.animationDelay,
-                animationDuration: dot.animationDuration,
-              }}
-            />
-          ))}
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10 py-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div
-              className={`text-center lg:text-left transition-all duration-1000 ${
-                isVisible
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-10"
-              }`}
-            >
-              <div className="inline-flex items-center gap-3 bg-white/80 backdrop-blur-lg border border-green-200 rounded-full px-6 py-3 mb-8 shadow-lg animate-fade-in-up">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-green-800 font-semibold text-sm tracking-wide">
-                    {t("premiumShoppingExperience")}
-                  </span>
-                </div>
+      <section
+        dir={isRTL ? "rtl" : "ltr"}
+        className="relative z-10 overflow-hidden bg-[#fafaf9] border-b border-gray-200/70"
+      >
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Editorial Copy Column */}
+            <div className="lg:col-span-5 text-start space-y-5 sm:space-y-6">
+              <div className="inline-flex items-center gap-2.5 text-xs font-bold tracking-wider uppercase text-emerald-700">
+                <span className="w-6 h-[2px] bg-emerald-600 rounded-full" />
+                <span>{isRTL ? "تشكيلة الموسم الجديد" : "NEW SEASON COLLECTION"}</span>
               </div>
 
-              <h1
-                className={`text-4xl  ${
-                  i18n.language === "ar" ? "sm:text-right " : " "
-                }  sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight mb-6`}
-              >
-                <span className="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 text-transparent bg-clip-text animate-gradient">
-                  {t("elevateYourShoppingStyle")}
-                </span>
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-gray-900 leading-[1.18] tracking-tight">
+                {isRTL ? (
+                  <>
+                    أزياء يومية{" "}
+                    <span className="text-emerald-600">بجودة تدوم</span>
+                  </>
+                ) : (
+                  <>
+                    Everyday Wear,{" "}
+                    <span className="text-emerald-600">Crafted Right</span>
+                  </>
+                )}
               </h1>
 
-              <p
-                className={`text-lg sm:text-xl ${
-                  i18n.language === "ar" ? "text-right" : "text-left"
-                } md:text-2xl text-gray-700 mb-8 max-w-2xl leading-relaxed font-light`}
-              >
-                {t("discoverCuratedCollections")}
+              <p className="text-sm sm:text-base lg:text-lg text-gray-600 leading-relaxed max-w-lg">
+                {isRTL
+                  ? "خامات قطنية مختارة ومقاسات دقيقة لكل أفراد العائلة، مع الدفع عند الاستلام والتوصيل السريع لجميع المحافظات."
+                  : "Carefully selected everyday essentials with honest pricing, fast nationwide delivery, and cash on delivery."}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                {[
-                  t("freeShippingWorldwide"),
-                  t("customerSupport"),
-                  t("securePayment"),
-                  t("qualityGuarantee"),
-                ].map((feature, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-3 text-gray-700"
-                  >
-                    <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                    <span className="text-sm sm:text-base">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4 items-center justify-center lg:justify-start">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                 <Link
                   href="/product"
-                  className="group relative flex items-center gap-3 justify-center  bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-2xl shadow-2xl transform transition-all duration-300 hover:scale-105 hover:shadow-3xl active:scale-95 overflow-hidden  sm:w-auto text-center"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-base px-3 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-sm transition-all active:scale-[0.98] whitespace-nowrap"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 transform translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-                  <ShoppingBag className="w-5 h-5" />
-                  <span className="relative  whitespace-nowrap">
-                    {t("startShopping")}
-                  </span>
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>{isRTL ? "تصفح التشكيلة" : "Shop Collection"}</span>
                 </Link>
-
                 <Link
-                  href="/about-us"
-                  className="group btn btn-outline flex items-center gap-2 text-green-700 hover:text-emerald-800 font-semibold py-6 px-8 rounded-2xl transition-all duration-300 w-full sm:w-auto justify-center hover:bg-transparent"
+                  href="/discounted"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-xs sm:text-base px-3 sm:px-6 py-3 sm:py-3.5 rounded-xl border border-gray-300 transition-all whitespace-nowrap"
                 >
-                  <Play className="w-4 h-4" />
-                  {t("watchDemo")}
+                  <span>{isRTL ? "عروض اليوم" : "Today's Deals"}</span>
+                  <ArrowRight className={`w-4 h-4 ${isRTL ? "rotate-180" : ""}`} />
                 </Link>
               </div>
 
-              <div className="flex flex-wrap justify-center lg:justify-start gap-3 mt-10">
-                {[
-                  { label: isRTL ? "الدفع عند الاستلام" : "Cash on Delivery", icon: Shield },
-                  { label: isRTL ? "طلب سريع عبر واتساب" : "WhatsApp Ordering", icon: CheckCircle },
-                  { label: isRTL ? "تتبع فوري للطلب" : "Live Order Tracking", icon: Truck },
-                ].map((feat, index) => (
-                  <div
-                    key={index}
-                    className="inline-flex items-center gap-2 bg-white/90 border border-emerald-100 rounded-xl px-4 py-2.5 shadow-sm text-sm font-semibold text-gray-700"
-                  >
-                    <feat.icon className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>{feat.label}</span>
-                  </div>
-                ))}
+              {/* Minimal Editorial Trust Strip */}
+              <div className="pt-4 mt-2 border-t border-gray-200/80 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-gray-600">
+                <div className="flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-medium">
+                    {isRTL ? "دفع عند الاستلام" : "Cash on Delivery"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Truck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-medium">
+                    {isRTL ? "شحن للمحافظات" : "Fast Delivery"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-medium">
+                    {isRTL ? "استبدال 14 يوم" : "14-Day Exchange"}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="relative w-full sm:block hidden">
-              <div className="relative group -top-24">
-                <div className="absolute -inset-6 bg-gradient-to-r from-green-400 to-emerald-500 rounded-3xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity duration-500 animate-glow"></div>
-
-                <div className="relative rounded-2xl overflow-hidden transform transition-all duration-700 group-hover:scale-105 group-hover:rotate-1">
-                  <Image
-                    className="object-cover w-full h-auto"
-                    src="/images/banner3.png"
-                    alt="Sil3aty - Premium Shopping Experience"
-                    width={600}
-                    height={600}
-                    priority
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
+            {/* Editorial Lookbook Bento Grid */}
+            <div className="lg:col-span-7 grid grid-cols-12 gap-3 sm:gap-4">
+              <Link
+                href="/product?category=men-clothing"
+                className="group relative col-span-7 h-[250px] sm:h-[380px] lg:h-[430px] rounded-2xl overflow-hidden bg-gray-200"
+              >
+                <Image
+                  src="https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&w=900&q=80"
+                  alt={isRTL ? "ملابس رجالي" : "Men's Collection"}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 60vw, 40vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                <div className="absolute bottom-4 start-4 end-4 flex items-end justify-between text-white">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-white/80 font-medium">
+                      {isRTL ? "تشكيلة 2026" : "2026 Edit"}
+                    </p>
+                    <p className="text-base sm:text-xl font-bold">
+                      {isRTL ? "ملابس رجالي" : "Men's Wear"}
+                    </p>
+                  </div>
+                  <span className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center group-hover:bg-emerald-600 transition-colors">
+                    <ArrowRight className={`w-4 h-4 ${isRTL ? "rotate-180" : ""}`} />
+                  </span>
                 </div>
-              </div>
+              </Link>
 
-              <div className="absolute -z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full">
-                <div className="absolute top-10 left-10 w-20 h-20 border-2 border-green-300 rounded-full animate-spin-slow opacity-50"></div>
-                <div className="absolute bottom-10 right-10 w-16 h-16 border-2 border-emerald-300 rounded-full animate-spin-slow reverse opacity-50"></div>
+              <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
+                <Link
+                  href="/product?category=women-clothing"
+                  className="group relative flex-1 min-h-[119px] sm:min-h-[182px] rounded-2xl overflow-hidden bg-gray-200"
+                >
+                  <Image
+                    src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80"
+                    alt={isRTL ? "ملابس حريمي" : "Women's Collection"}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 40vw, 25vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                  <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between text-white">
+                    <p className="text-sm sm:text-base font-bold">
+                      {isRTL ? "ملابس حريمي" : "Women's"}
+                    </p>
+                    <ArrowRight className={`w-4 h-4 opacity-80 group-hover:translate-x-0.5 transition-transform ${isRTL ? "rotate-180" : ""}`} />
+                  </div>
+                </Link>
+
+                <Link
+                  href="/product?category=footwear-accessories"
+                  className="group relative flex-1 min-h-[119px] sm:min-h-[182px] rounded-2xl overflow-hidden bg-gray-200"
+                >
+                  <Image
+                    src="https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=800&q=80"
+                    alt={isRTL ? "أحذية وإكسسوارات" : "Footwear & Accessories"}
+                    fill
+                    sizes="(max-width: 1024px) 40vw, 25vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                  <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between text-white">
+                    <p className="text-sm sm:text-base font-bold">
+                      {isRTL ? "أحذية وإكسسوارات" : "Accessories"}
+                    </p>
+                    <ArrowRight className={`w-4 h-4 opacity-80 group-hover:translate-x-0.5 transition-transform ${isRTL ? "rotate-180" : ""}`} />
+                  </div>
+                </Link>
               </div>
             </div>
           </div>
