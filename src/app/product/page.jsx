@@ -548,8 +548,7 @@ function AllProductsPageContent() {
 
         <div className="mb-6 flex justify-between items-center">
           <p className="text-gray-600">
-            {t("showing")} <span className="font-bold">{filteredProducts.length}</span>{" "}
-            {t("products")}
+            {`${t("showing")} `}<span className="font-bold">{filteredProducts.length}</span>{` ${t("products")}`}
             {filters.search && ` ${t("for")} "${filters.search}"`}
           </p>
           <p className="text-sm text-gray-500">

@@ -175,8 +175,7 @@ export default function DiscountedProductsPage() {
             </div>
 
             <div className="text-sm text-gray-600">
-              {t("showing")} {filteredProducts.length} {t("of")}{" "}
-              {discountedProducts.length} {t("offers")}
+              {`${t("showing")} ${filteredProducts.length} ${t("of")} ${discountedProducts.length} ${t("offers")}`}
             </div>
           </div>
         )}

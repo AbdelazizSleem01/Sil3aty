@@ -342,6 +342,12 @@ export default function AdminStoreSettingsPage() {
                       <button
                         type="button"
                         onClick={() => {
+                          const ok = window.confirm(
+                            isRTL
+                              ? "هل تريد استعادة الشعار الافتراضي للمتجر؟"
+                              : "Are you sure you want to restore the default store logo?"
+                          );
+                          if (!ok) return;
                           handleField("logoUrl", DEFAULT_STORE_SETTINGS.logoUrl);
                           toast.info(isRTL ? "تمت استعادة الشعار الافتراضي — اضغط حفظ للتأكيد" : "Default logo restored — click Save to apply");
                         }}
@@ -501,6 +507,11 @@ export default function AdminStoreSettingsPage() {
                     </option>
                   ))}
                 </select>
+                <p className="text-xs text-amber-700 mt-1.5 leading-relaxed">
+                  {isRTL
+                    ? "تنبيه: تغيير العملة الأساسية لا يعيد تسعير المنتجات الحالية ولا يغيّر عملة الطلبات السابقة تلقائياً — يرجى مراجعة الأسعار يدوياً."
+                    : "Note: Changing the base currency does not automatically reprice existing products or past orders — review prices manually."}
+                </p>
               </div>
               <div>
                 <label className="label text-sm font-semibold text-gray-700">

@@ -468,10 +468,13 @@ export default function TopSellingProductsPage() {
                 {t("customerFavorites")}
               </h3>
               <p className="text-lg mb-4 opacity-90">{t("joinThousands")}</p>
-              <div className="flex items-center justify-center gap-2 text-sm opacity-80">
+              <Link
+                href="/top-selling"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold text-sm transition-all"
+              >
                 <TrendingUp className="w-4 h-4" />
                 <span>{t("bestSellersCollection")}</span>
-              </div>
+              </Link>
             </div>
           </div>
         )}
