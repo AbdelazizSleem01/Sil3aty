@@ -463,7 +463,7 @@ export default function AdminCouponsPage() {
                       ? "bg-gradient-to-br from-gray-400 to-gray-500" 
                       : isExpired 
                         ? "bg-gradient-to-br from-red-400 to-rose-600" 
-                        : "bg-gradient-to-br from-primary to-primary-focus"
+                        : "bg-gradient-to-br from-primary to-emerald-700"
                   }`}>
                     {/* Circle Cutouts for Perforated Border effect */}
                     <div className="absolute top-0 right-0 w-3.5 h-1.5 bg-base-200 rounded-b-full translate-x-1/2 z-10"></div>

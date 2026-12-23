@@ -32,7 +32,7 @@ export async function GET() {
       productsCount,
       categoriesCount,
       brandsCount,
-      allOrders,
+      orderFacetResult,
       contactsCount,
       feedbacksCount,
       subscriptionsCount,
@@ -40,12 +40,6 @@ export async function GET() {
       prevUsersCount,
       prevProductsCount,
       prevContactsCount,
-
-      // Revenue data
-      dailyOrders,
-      monthlyOrders,
-      yearlyOrders,
-      lastMonthOrders,
 
       // User insights
       userOrderStats,
@@ -69,7 +63,34 @@ export async function GET() {
       Product.countDocuments(),
       Category.countDocuments(),
       Brand.countDocuments(),
-      Order.find({}).select('status totalPrice createdAt user orderItems'),
+      Order.aggregate([
+        {
+          $facet: {
+            totals: [
+              { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $ifNull: ['$totalPrice', 0] } } } }
+            ],
+            statuses: [
+              { $group: { _id: '$status', count: { $sum: 1 } } }
+            ],
+            daily: [
+              { $match: { createdAt: { $gte: startOfDay } } },
+              { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $ifNull: ['$totalPrice', 0] } } } }
+            ],
+            monthly: [
+              { $match: { createdAt: { $gte: startOfMonth } } },
+              { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $ifNull: ['$totalPrice', 0] } } } }
+            ],
+            yearly: [
+              { $match: { createdAt: { $gte: startOfYear } } },
+              { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $ifNull: ['$totalPrice', 0] } } } }
+            ],
+            lastMonth: [
+              { $match: { createdAt: { $gte: lastMonth, $lte: endOfLastMonth } } },
+              { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $ifNull: ['$totalPrice', 0] } } } }
+            ]
+          }
+        }
+      ]),
       Contact.countDocuments(),
       Feedback.countDocuments(),
       Subscription.countDocuments(),
@@ -77,12 +98,6 @@ export async function GET() {
       User.countDocuments({ createdAt: { $lt: startOfMonth } }),
       Product.countDocuments({ createdAt: { $lt: startOfMonth } }),
       Contact.countDocuments({ createdAt: { $lt: startOfMonth } }),
-
-      // Revenue data
-      Order.find({ createdAt: { $gte: startOfDay } }).select('totalPrice'),
-      Order.find({ createdAt: { $gte: startOfMonth } }).select('totalPrice'),
-      Order.find({ createdAt: { $gte: startOfYear } }).select('totalPrice'),
-      Order.find({ createdAt: { $gte: lastMonth, $lte: endOfLastMonth } }).select('totalPrice'),
 
       // User insights
       Order.aggregate([
@@ -145,37 +160,37 @@ export async function GET() {
       ])
     ]);
 
-    // Process order statuses
+    // Process order statuses & revenues from MongoDB $facet
+    const facet = orderFacetResult?.[0] || {};
+    const statusMap = Object.fromEntries((facet.statuses || []).map((st) => [st._id, st.count]));
     const orderStatuses = {
-      successful: allOrders.filter(order => ['delivered', 'completed'].includes(order.status)).length,
-      delivered: allOrders.filter(order => order.status === 'delivered').length,
-      canceled: allOrders.filter(order => order.status === 'cancelled').length,
-      processing: allOrders.filter(order => order.status === 'processing').length,
-      shipped: allOrders.filter(order => order.status === 'shipped').length
+      successful: (statusMap.delivered || 0) + (statusMap.completed || 0),
+      delivered: statusMap.delivered || 0,
+      canceled: statusMap.cancelled || 0,
+      processing: statusMap.processing || 0,
+      shipped: statusMap.shipped || 0
     };
 
-    // Calculate revenues
-    const dailyRevenue = dailyOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
-    const monthlyRevenue = monthlyOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
-    const yearlyRevenue = yearlyOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
-    const lastMonthRevenue = lastMonthOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
+    const dailyRevenue = facet.daily?.[0]?.revenue || 0;
+    const monthlyRevenue = facet.monthly?.[0]?.revenue || 0;
+    const yearlyRevenue = facet.yearly?.[0]?.revenue || 0;
+    const lastMonthRevenue = facet.lastMonth?.[0]?.revenue || 0;
 
     const revenueGrowth = lastMonthRevenue > 0 ? ((monthlyRevenue - lastMonthRevenue) / lastMonthRevenue) * 100 : 0;
 
-    // Calculate growths
-    const lastMonthOrdersCount = lastMonthOrders.length;
-    const currentMonthOrdersCount = monthlyOrders.length;
+    const lastMonthOrdersCount = facet.lastMonth?.[0]?.count || 0;
+    const currentMonthOrdersCount = facet.monthly?.[0]?.count || 0;
 
     const usersGrowth = prevUsersCount > 0 ? ((usersCount - prevUsersCount) / prevUsersCount) * 100 : (usersCount > 0 ? 100 : 0);
     const productsGrowth = prevProductsCount > 0 ? ((productsCount - prevProductsCount) / prevProductsCount) * 100 : (productsCount > 0 ? 100 : 0);
     const contactsGrowth = prevContactsCount > 0 ? ((contactsCount - prevContactsCount) / prevContactsCount) * 100 : (contactsCount > 0 ? 100 : 0);
     const ordersGrowth = lastMonthOrdersCount > 0 ? ((currentMonthOrdersCount - lastMonthOrdersCount) / lastMonthOrdersCount) * 100 : (currentMonthOrdersCount > 0 ? 100 : 0);
 
-    // User insights calculations
-    const totalOrdersCount = allOrders.length;
-    const averageOrderValue = totalOrdersCount > 0 ? allOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0) / totalOrdersCount : 0;
-    
-    const lastMonthTotalSpent = lastMonthOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
+    const totalOrdersCount = facet.totals?.[0]?.count || 0;
+    const totalRevenueAllTime = facet.totals?.[0]?.revenue || 0;
+    const averageOrderValue = totalOrdersCount > 0 ? totalRevenueAllTime / totalOrdersCount : 0;
+
+    const lastMonthTotalSpent = lastMonthRevenue;
     const lastMonthAverageOrderValue = lastMonthOrdersCount > 0 ? lastMonthTotalSpent / lastMonthOrdersCount : 0;
     const averageOrderValueGrowth = lastMonthAverageOrderValue > 0 ? ((averageOrderValue - lastMonthAverageOrderValue) / lastMonthAverageOrderValue) * 100 : (averageOrderValue > 0 ? 100 : 0);
 

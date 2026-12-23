@@ -52,34 +52,43 @@ export async function PUT(req, { params }) {
     const content = formData.get("content") || blog.content;
     const excerpt = formData.get("excerpt") || blog.excerpt;
     const coverImage = formData.get("coverImage");
-    const tags = formData.get("tags")?.split(",") || blog.tags;
+    const rawTags = formData.get("tags");
+    let tags = blog.tags;
+    if (typeof rawTags === "string") {
+      try {
+        const parsed = JSON.parse(rawTags);
+        tags = Array.isArray(parsed)
+          ? parsed.map((t) => String(t).trim()).filter(Boolean)
+          : blog.tags;
+      } catch {
+        tags = rawTags.split(",").map((t) => t.trim()).filter(Boolean);
+      }
+    }
     const categories =
       formData.get("categories")?.split(",") || blog.categories;
     const featured = formData.get("featured") === "true" || blog.featured;
     const published = formData.get("published") === "true" || blog.published;
 
-    let slug = formData.get("slug");
-    if (!slug || slug.trim() === "") {
-      if (title !== blog.title) {
-        slug = title
-          .toLowerCase()
-          .replace(/[^\w\s]/gi, "")
-          .replace(/\s+/g, "-")
-          .substring(0, 60);
-      } else {
-        slug = blog.slug;
-      }
-    } else {
-      slug = slug
+    const rawSlug = formData.get("slug");
+    let slug = blog.slug;
+    if (typeof rawSlug === "string" && rawSlug.trim() !== "") {
+      const cleaned = rawSlug
+        .trim()
         .toLowerCase()
-        .replace(/[^\w\s]/gi, "")
+        .replace(/[^a-z0-9\s-]/g, "")
         .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
         .substring(0, 60);
+      if (cleaned) slug = cleaned;
     }
 
     let coverImageUrl = blog.coverImage;
-    if (coverImage) {
+    const removeCoverImage = formData.get("removeCoverImage") === "true";
+    if (coverImage && typeof coverImage === "object" && coverImage.size > 0) {
       [coverImageUrl] = await uploadImages([coverImage], "blog-images");
+    } else if (removeCoverImage) {
+      coverImageUrl = "";
     }
 
     const updatedBlog = await Blog.findByIdAndUpdate(
@@ -99,7 +108,7 @@ export async function PUT(req, { params }) {
         metaTitle: title.substring(0, 60),
         metaDescription: excerpt.substring(0, 160),
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     return NextResponse.json({

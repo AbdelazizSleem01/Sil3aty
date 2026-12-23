@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useStoreSettings } from "../../../components/StoreSettingsContext";
+import PageLoader from "../../../components/PageLoader";
 
 export default function AdminLayout({ children }) {
   const { data: session, status } = useSession();
@@ -66,11 +67,8 @@ export default function AdminLayout({ children }) {
 
   if (status === "loading" || !session || !session.user.isAdmin) {
     return (
-      <div className="min-h-screen bg-base-200 flex items-center justify-center">
-        <div className="text-center">
-          <div className="loading loading-spinner text-primary w-16 h-16" />
-          <p className="mt-4 text-gray-600 font-medium">{t("common.loading") || "Loading..."}</p>
-        </div>
+      <div className="min-h-screen bg-[#fafaf9] flex items-center justify-center">
+        <PageLoader variant="page" label={t("common.loading") || (isRTL ? "جاري التحميل..." : "Loading...")} />
       </div>
     );
   }
@@ -190,7 +188,8 @@ export default function AdminLayout({ children }) {
       </div>
 
       {/* Nav Items */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-6 space-y-6 scrollbar-thin scrollbar-thumb-base-300">
+      <div className="relative flex-1 min-h-0 flex flex-col">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 pb-8 space-y-4 admin-sidebar-scroll">
         {menuItems.map((group, groupIdx) => (
           <div key={groupIdx} className="space-y-1">
             {!collapsedState && (
@@ -220,6 +219,8 @@ export default function AdminLayout({ children }) {
           </div>
         ))}
       </nav>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-base-100 via-base-100/80 to-transparent" />
+      </div>
 
       {/* Admin Profile Footer */}
       <div className="p-4 border-t border-base-300 bg-base-50 flex items-center gap-3">
@@ -247,7 +248,7 @@ export default function AdminLayout({ children }) {
   );
 
   return (
-    <div dir={isRTL ? "rtl" : "ltr"} className="flex min-h-screen bg-gray-50">
+    <div dir={isRTL ? "rtl" : "ltr"} className="flex h-screen overflow-hidden bg-gray-50">
       {/* Desktop Sidebar */}
       <aside className={`hidden lg:flex flex-col border-r border-l border-base-300 h-screen sticky top-0 transition-all duration-300 z-30 ${isCollapsed ? "w-20" : "w-64"}`}>
         <button
@@ -280,7 +281,7 @@ export default function AdminLayout({ children }) {
       )}
 
       {/* Main Content Workspace */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Unified Admin Header (Desktop + Mobile) */}
         <header className="h-16 bg-white/90 backdrop-blur-md border-b border-gray-200/80 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
@@ -333,7 +334,7 @@ export default function AdminLayout({ children }) {
         </header>
 
         {/* Workspace views content */}
-        <main className="flex-grow overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
           {children}
         </main>
       </div>

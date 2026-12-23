@@ -1,4 +1,5 @@
 "use client";
+import SearchInput from "../../../../components/SearchInput";
 import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -167,16 +168,13 @@ export default function BrandsPage() {
           <div className="bg-base-100 rounded-2xl p-6 shadow-lg border border-base-300">
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
               <div className="flex-1 w-full">
-                <div className="relative">
-                  <FaSearch className={`absolute ${isRTL ? "right-4" : "left-4"} top-1/2 transform -translate-y-1/2 text-gray-400 text-lg`} />
-                  <input
-                    type="text"
-                    placeholder={t("brandsAdmin.searchPlaceholder")}
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className={`input input-bordered input-lg w-full ${isRTL ? "pr-12 pl-4" : "pl-12 pr-4"} rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20`}
-                  />
-                </div>
+                <SearchInput
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onClear={() => setSearchTerm("")}
+                  placeholder={t("brandsAdmin.searchPlaceholder")}
+                  size="md"
+                />
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-500 font-medium">
                 <FaBox className="text-primary" />

@@ -31,6 +31,36 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "/images/default-avatar.png",
     },
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: [30, "Phone number is too long"],
+      default: "",
+    },
+    governorate: {
+      type: String,
+      trim: true,
+      maxlength: [80, "Governorate is too long"],
+      default: "",
+    },
+    city: {
+      type: String,
+      trim: true,
+      maxlength: [80, "City is too long"],
+      default: "",
+    },
+    address: {
+      type: String,
+      trim: true,
+      maxlength: [250, "Address is too long"],
+      default: "",
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [300, "Bio is too long"],
+      default: "",
+    },
     isAdmin: {
       type: Boolean,
       default: false,
@@ -49,16 +79,10 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
-
-  try {
-    const salt = await bcrypt.genSalt(12);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  const salt = await bcrypt.genSalt(12);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 userSchema.methods.matchPassword = async function (enteredPassword) {

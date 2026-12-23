@@ -1,4 +1,5 @@
 "use client";
+import PageLoader from "../../../components/PageLoader";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
@@ -25,17 +26,7 @@ export default function OurTeam() {
   const loading = !teamMembersData && !teamError;
   const error = teamError ? teamError.message : "";
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 p-6 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-primary text-lg font-semibold">
-            {t("loadingAmazingTeam")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <PageLoader variant="page" label={t("loadingAmazingTeam")} />;
 
   if (error)
     return (

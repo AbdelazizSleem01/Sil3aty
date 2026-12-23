@@ -8,7 +8,7 @@ import Notification from "../../../../models/Notification";
 import User from "../../../../models/User";
 import mongoose from "mongoose";
 
-export async function GET() {
+export async function GET(req) {
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.isAdmin) {
@@ -17,7 +17,15 @@ export async function GET() {
   await dbConnect();
 
   try {
-    const contacts = await Contact.find().sort({ createdAt: -1 });
+    const url = new URL(req.url);
+    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10) || 1, 1);
+    const rawLimit = parseInt(url.searchParams.get("limit") || "50", 10) || 50;
+    const limit = Math.min(Math.max(rawLimit, 1), 100);
+    const contacts = await Contact.find()
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean();
     return NextResponse.json(contacts);
   } catch (error) {
     return NextResponse.json(

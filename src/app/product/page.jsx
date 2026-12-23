@@ -21,6 +21,8 @@ import Image from "next/image";
 import { useCart } from "../../../components/CartContext";
 import { useCompare } from "../../../components/CompareContext";
 import { useWishlist } from "../../../components/WishlistContext";
+import PageLoader from "../../../components/PageLoader";
+import SearchInput from "../../../components/SearchInput";
 import { useCurrency } from "../../../components/CurrencyContext";
 import { FiGrid, FiHeart } from "react-icons/fi";
 import { useSession } from "next-auth/react";
@@ -252,16 +254,7 @@ function AllProductsPageContent() {
   ].filter(Boolean).length;
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen backdrop-blur-sm" dir={isRTL ? "rtl" : "ltr"}>
-        <div className="text-center space-y-4">
-          <span className="loading loading-infinity loading-lg text-primary"></span>
-          <p className="text-lg font-medium text-gray-800" suppressHydrationWarning>
-            {t("loadingProducts")}
-          </p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="grid" />;
   }
 
   return (
@@ -273,25 +266,14 @@ function AllProductsPageContent() {
 
         {/* Search and Filter Bar */}
         <div className="mb-8 space-y-4">
-          <div className="relative max-w-2xl mx-auto">
-            <div className="relative">
-              <Search className={`absolute ${isRTL ? "right-3" : "left-3"} top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5`} />
-              <input
-                type="text"
-                placeholder={t("searchProductsByNameBrandDescription")}
-                value={filters.search}
-                onChange={(e) => handleFilterChange("search", e.target.value)}
-                className={`w-full ${isRTL ? "pr-10 pl-10" : "pl-10 pr-10"} py-3 border border-primary rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-white shadow-sm`}
-              />
-              {filters.search && (
-                <button
-                  onClick={() => handleFilterChange("search", "")}
-                  className={`absolute ${isRTL ? "left-3" : "right-3"} top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors`}
-                >
-                  <X size={20} />
-                </button>
-              )}
-            </div>
+          <div className="max-w-2xl mx-auto">
+            <SearchInput
+              size="lg"
+              placeholder={t("searchProductsByNameBrandDescription")}
+              value={filters.search}
+              onChange={(e) => handleFilterChange("search", e.target.value)}
+              onClear={() => handleFilterChange("search", "")}
+            />
           </div>
 
           <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
@@ -572,7 +554,7 @@ function AllProductsPageContent() {
             return (
               <div
                 key={product._id}
-                className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border border-gray-100 overflow-hidden"
+                className="group h-full flex flex-col bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-200/80 overflow-hidden"
               >
                 <div className="relative overflow-hidden">
                   <Link href={`/product/${product._id}`}>
@@ -584,8 +566,8 @@ function AllProductsPageContent() {
                           width={300}
                           height={300}
                           className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
-                          onError={() => {
-                            e.target.src = "/images/placeholder.png";
+                          onError={(e) => {
+                            e.currentTarget.src = "/images/placeholder.png";
                           }}
                         />
                       ) : (
@@ -613,7 +595,7 @@ function AllProductsPageContent() {
                     >
                       <div className="flex items-center gap-1">
                         <Zap size={12} fill="white" />
-                        {discountPercent}% OFF
+                        {isRTL ? `خصم ${discountPercent}%` : `${discountPercent}% OFF`}
                       </div>
                     </div>
                   )}
@@ -677,16 +659,19 @@ function AllProductsPageContent() {
                   </button>
                 </div>
 
-                <div className="p-4">
-                  <h2 className="font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-emerald-600 transition-colors">
+                <div className="p-4 flex-1 flex flex-col">
+                  <h2
+                    className="font-bold text-gray-900 mb-1 line-clamp-1 group-hover:text-primary transition-colors text-[15px]"
+                    title={product.name}
+                  >
                     <Link href={`/product/${product._id}`}>{product.name}</Link>
                   </h2>
 
-                  {product.brand?.name && (
-                    <p className="text-xs text-gray-500 mb-2">
-                      by {product.brand.name}
-                    </p>
-                  )}
+                  <p className="text-xs text-gray-500 mb-2 truncate min-h-[1rem]">
+                    {product.brand?.name
+                      ? `${isRTL ? "من" : "by"} ${product.brand.name}`
+                      : ""}
+                  </p>
 
                   <div className="mb-3">
                     {renderStars(
@@ -695,50 +680,56 @@ function AllProductsPageContent() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1 mb-4">
+                    <div className="flex items-baseline gap-2 flex-wrap">
                       {hasDiscount ? (
                         <>
-                          <p className="text-xl font-bold text-green-600">
+                          <p className="text-lg font-extrabold text-primary whitespace-nowrap">
                             {formatPrice(product.discountPrice, product, "discount")}
                           </p>
-                          <p className="text-sm text-gray-500 line-through">
+                          <p className="text-xs text-gray-400 line-through whitespace-nowrap">
                             {formatPrice(product.price, product, "price")}
                           </p>
                         </>
                       ) : (
-                        <p className="text-xl font-bold text-gray-800">
+                        <p className="text-lg font-extrabold text-gray-900 whitespace-nowrap">
                           {formatPrice(product.price, product, "price")}
                         </p>
                       )}
                     </div>
 
-                    {hasDiscount && (
-                      <div className="text-right">
-                        <p className="text-xs font-semibold text-red-600">
-                          {t("save") || "Save"}{" "}
+                    <div className="min-h-[20px]">
+                      {hasDiscount && (
+                        <span className="inline-block text-[11px] font-semibold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-md whitespace-nowrap">
+                          {t("save") || (isRTL ? "توفير" : "Save")}{" "}
                           {formatPrice(product.price - product.discountPrice, product, "diff")}
-                        </p>
-                      </div>
-                    )}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="mt-auto flex gap-2">
                     <Link
                       href={`/product/${product._id}`}
-                      className="btn btn-outline btn-sm flex-1 hover:btn-primary transition-colors"
+                      className="btn btn-outline btn-sm flex-1 hover:btn-primary transition-colors rounded-xl"
                     >
                       {t("details")}
-                      <ArrowRightIcon size={16} className="ml-1" />
+                      <ArrowRightIcon size={15} className={isRTL ? "rotate-180" : ""} />
                     </Link>
 
                     <button
                       onClick={() => handleAddToCart(product._id)}
-                      className={`btn btn-sm ${
+                      disabled={product.countInStock === 0}
+                      className={`btn btn-sm rounded-xl ${
                         animatingProductId === product._id
                           ? "btn-success scale-95"
                           : "btn-primary"
-                      } transition-all duration-300`}
+                      } transition-all duration-300 disabled:opacity-50`}
+                      title={
+                        product.countInStock === 0
+                          ? isRTL ? "نفدت الكمية" : "Out of stock"
+                          : t("addToCart")
+                      }
                     >
                       {animatingProductId === product._id ? (
                         <span className="loading loading-spinner loading-xs"></span>

@@ -30,7 +30,7 @@ export async function POST(req, { params }) {
 
     await blog.addComment(session.user.id, content.trim());
 
-    await blog.populate('comments.user', 'name profilePicture');
+    await blog.populate('comments.user', 'name profilePicture isAdmin');
 
     const newComment = blog.comments[blog.comments.length - 1];
 
@@ -55,7 +55,7 @@ export async function GET(req, { params }) {
     const { slug } = await params;
 
     const blog = await Blog.findOne({ slug })
-      .populate('comments.user', 'name profilePicture')
+      .populate('comments.user', 'name profilePicture isAdmin')
       .populate('comments.likes', 'name')
       .populate('comments.replies.user', 'name profilePicture');
 

@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import dbConnect from "../../../../lib/dbConnect";
 import { authOptions } from "../../../../lib/authOptions";
 import User from "../../../../models/User";
+import Order from "../../../../models/Order";
 import { uploadImages } from "../../../../lib/cloudinary";
 
 export async function GET() {
@@ -14,8 +15,14 @@ export async function GET() {
     return NextResponse.json({ message: "Not authenticated" }, { status: 401 });
   }
 
-  const user = await User.findById(session.user.id).select("-password");
-  return NextResponse.json(user, { status: 200 });
+  const [user, ordersCount] = await Promise.all([
+    User.findById(session.user.id).select("-password").lean(),
+    Order.countDocuments({ user: session.user.id }),
+  ]);
+  if (!user) {
+    return NextResponse.json({ message: "User not found" }, { status: 404 });
+  }
+  return NextResponse.json({ ...user, ordersCount }, { status: 200 });
 }
 
 export async function PUT(req) {
@@ -27,8 +34,18 @@ export async function PUT(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { currentPassword, name, email, newPassword, confirmPassword } =
-      await req.json();
+    const {
+      currentPassword,
+      name,
+      email,
+      phone,
+      governorate,
+      city,
+      address,
+      bio,
+      newPassword,
+      confirmPassword,
+    } = await req.json();
     const user = await User.findById(session.user.id).select("+password");
 
     if (!user) {
@@ -78,7 +95,12 @@ export async function PUT(req) {
       user.email = email;
     }
 
-    if (name) user.name = name;
+    if (typeof name === "string" && name.trim()) user.name = name.trim();
+    if (typeof phone === "string") user.phone = phone.trim();
+    if (typeof governorate === "string") user.governorate = governorate.trim();
+    if (typeof city === "string") user.city = city.trim();
+    if (typeof address === "string") user.address = address.trim();
+    if (typeof bio === "string") user.bio = bio.trim();
 
     await user.save();
 

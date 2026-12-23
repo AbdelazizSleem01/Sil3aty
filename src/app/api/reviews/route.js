@@ -20,10 +20,17 @@ export async function GET(req) {
   }
 
   try {
+    const url = new URL(req.url);
+    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10) || 1, 1);
+    const rawLimit = parseInt(url.searchParams.get("limit") || "50", 10) || 50;
+    const limit = Math.min(Math.max(rawLimit, 1), 100);
     const reviews = await Review.find()
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
       .populate("user", "name email profilePicture")
-      .populate("product", "name");
+      .populate("product", "name")
+      .lean();
 
     return NextResponse.json(reviews, { status: 200 });
   } catch (error) {

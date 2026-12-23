@@ -27,7 +27,7 @@ export async function GET(request) {
 
     if (!discountedProducts || discountedProducts.length === 0) {
       const response = NextResponse.json([]);
-      response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+      response.headers.set('Cache-Control', 'no-store');
       return response;
     }
 
@@ -71,7 +71,7 @@ export async function GET(request) {
     );
 
     const response = NextResponse.json(productsWithReviews);
-    response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    response.headers.set('Cache-Control', 'no-store');
     return response;
   } catch (error) {
     return NextResponse.json(

@@ -1,4 +1,5 @@
 "use client";
+import PageLoader from "../../../components/PageLoader";
 import Image from "next/image";
 
 import { useEffect } from "react";
@@ -52,14 +53,7 @@ export default function WishlistPage() {
   };
 
   if (sessionStatus === "loading" || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50/50">
-        <div className="text-center space-y-3">
-          <span className="loading loading-spinner loading-lg text-emerald-500"></span>
-          <p className="text-gray-500 text-sm font-semibold">{t("pleaseWait") || "Loading wishlist..."}</p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="grid" />;
   }
 
   if (sessionStatus === "unauthenticated") {

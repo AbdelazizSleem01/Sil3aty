@@ -43,10 +43,80 @@ export default function SimpleEditor({ value = "", onChange }) {
   const [currentFontFamily, setCurrentFontFamily] = useState("Arial");
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
+  const historyRef = useRef([]);
+  const historyIndexRef = useRef(-1);
+  const isApplyingHistoryRef = useRef(false);
+  const savedRangeRef = useRef(null);
+  const [showLinkModal, setShowLinkModal] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkText, setLinkText] = useState("");
+  const [linkError, setLinkError] = useState("");
+
+  const syncCounts = () => {
+    const text = editorRef.current?.innerText || "";
+    setCharCount(text.length);
+    setWordCount(text.trim() ? text.trim().split(/\s+/).length : 0);
+  };
+
+  const pushHistory = (html) => {
+    if (isApplyingHistoryRef.current) return;
+    const stack = historyRef.current;
+    const idx = historyIndexRef.current;
+    if (idx >= 0 && stack[idx] === html) return;
+    const next = stack.slice(0, idx + 1);
+    next.push(html);
+    if (next.length > 50) next.shift();
+    historyRef.current = next;
+    historyIndexRef.current = next.length - 1;
+  };
+
+  const handleUndo = () => {
+    if (historyIndexRef.current > 0 && editorRef.current) {
+      historyIndexRef.current -= 1;
+      const html = historyRef.current[historyIndexRef.current];
+      isApplyingHistoryRef.current = true;
+      editorRef.current.innerHTML = html;
+      syncCounts();
+      if (onChange) onChange(html);
+      editorRef.current.focus();
+      isApplyingHistoryRef.current = false;
+    } else {
+      try {
+        document.execCommand("undo", false, null);
+        syncCounts();
+        if (onChange && editorRef.current) onChange(editorRef.current.innerHTML);
+      } catch {}
+    }
+  };
+
+  const handleRedo = () => {
+    if (
+      historyIndexRef.current < historyRef.current.length - 1 &&
+      editorRef.current
+    ) {
+      historyIndexRef.current += 1;
+      const html = historyRef.current[historyIndexRef.current];
+      isApplyingHistoryRef.current = true;
+      editorRef.current.innerHTML = html;
+      syncCounts();
+      if (onChange) onChange(html);
+      editorRef.current.focus();
+      isApplyingHistoryRef.current = false;
+    } else {
+      try {
+        document.execCommand("redo", false, null);
+        syncCounts();
+        if (onChange && editorRef.current) onChange(editorRef.current.innerHTML);
+      } catch {}
+    }
+  };
 
   useEffect(() => {
     if (editorRef.current) {
       editorRef.current.innerHTML = value;
+      syncCounts();
+      historyRef.current = [value];
+      historyIndexRef.current = 0;
       setIsEditorReady(true);
     }
   }, []);
@@ -58,6 +128,11 @@ export default function SimpleEditor({ value = "", onChange }) {
       value !== editorRef.current.innerHTML
     ) {
       editorRef.current.innerHTML = value;
+      syncCounts();
+      if (historyRef.current.length <= 1) {
+        historyRef.current = [value];
+        historyIndexRef.current = 0;
+      }
     }
   }, [value, isEditorReady]);
 
@@ -77,13 +152,11 @@ export default function SimpleEditor({ value = "", onChange }) {
   }, []);
 
   const handleInput = () => {
-    if (editorRef.current && onChange) {
-      onChange(editorRef.current.innerHTML);
-
-      // Update word and character count
-      const text = editorRef.current.innerText || '';
-      setCharCount(text.length);
-      setWordCount(text.trim() ? text.trim().split(/\s+/).length : 0);
+    if (editorRef.current) {
+      const html = editorRef.current.innerHTML;
+      pushHistory(html);
+      syncCounts();
+      if (onChange) onChange(html);
     }
   };
 
@@ -107,14 +180,48 @@ export default function SimpleEditor({ value = "", onChange }) {
 
   const insertLink = () => {
     try {
-      const url = prompt("أدخل الرابط:", "https://");
-      if (url && url !== "https://") {
-        const linkText = prompt("أدخل نص الرابط:", url);
-        if (linkText) {
-          const linkHtml = `<a href="${url}" target="_blank">${linkText}</a>`;
-          execCommand("insertHTML", linkHtml);
-        }
+      const selection = window.getSelection();
+      savedRangeRef.current =
+        selection && selection.rangeCount > 0
+          ? selection.getRangeAt(0).cloneRange()
+          : null;
+      const selectedText = selection ? selection.toString().trim() : "";
+      setLinkText(selectedText);
+      setLinkUrl("");
+      setLinkError("");
+      setShowLinkModal(true);
+    } catch (error) {}
+  };
+
+  const confirmInsertLink = () => {
+    const rawUrl = linkUrl.trim();
+    if (!rawUrl) {
+      setLinkError("يرجى إدخال عنوان الرابط.");
+      return;
+    }
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("/")
+      ? rawUrl
+      : `https://${rawUrl}`;
+
+    const label = linkText.trim() || normalizedUrl;
+    const safeHref = normalizedUrl.replace(/"/g, "&quot;");
+    const safeLabel = label
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    setShowLinkModal(false);
+    setLinkError("");
+
+    try {
+      editorRef.current?.focus();
+      const selection = window.getSelection();
+      if (savedRangeRef.current && selection) {
+        selection.removeAllRanges();
+        selection.addRange(savedRangeRef.current);
       }
+      const linkHtml = `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeLabel}</a>`;
+      execCommand("insertHTML", linkHtml);
     } catch (error) {}
   };
 
@@ -381,31 +488,30 @@ export default function SimpleEditor({ value = "", onChange }) {
 
   const handleKeyDown = (e) => {
     if (e.ctrlKey || e.metaKey) {
-      switch (e.key.toLowerCase()) {
-        case "b":
-          e.preventDefault();
-          execCommand("bold");
-          break;
-        case "i":
-          e.preventDefault();
-          execCommand("italic");
-          break;
-        case "u":
-          e.preventDefault();
-          execCommand("underline");
-          break;
-        case "z":
-          e.preventDefault();
-          execCommand("undo");
-          break;
-        case "y":
-          e.preventDefault();
-          execCommand("redo");
-          break;
-        case "k":
-          e.preventDefault();
-          insertLink();
-          break;
+      const code = e.code;
+      const key = e.key.toLowerCase();
+      if (code === "KeyZ" || key === "z") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      } else if (code === "KeyY" || key === "y") {
+        e.preventDefault();
+        handleRedo();
+      } else if (code === "KeyB" || key === "b") {
+        e.preventDefault();
+        execCommand("bold");
+      } else if (code === "KeyI" || key === "i") {
+        e.preventDefault();
+        execCommand("italic");
+      } else if (code === "KeyU" || key === "u") {
+        e.preventDefault();
+        execCommand("underline");
+      } else if (code === "KeyK" || key === "k") {
+        e.preventDefault();
+        insertLink();
       }
     }
   };
@@ -415,7 +521,7 @@ export default function SimpleEditor({ value = "", onChange }) {
       {/* شريط الأدوات */}
       <div className={styles.toolbar}>
         {/* الصف الأول - التنسيق الأساسي */}
-        <div className="flex flex-wrap items-center gap-1 mb-2">
+        <div className="flex flex-wrap items-center gap-0.5 mb-1.5">
           {/* قائمة التنسيق */}
           <select
             onChange={(e) => formatBlock(e.target.value)}
@@ -575,7 +681,7 @@ export default function SimpleEditor({ value = "", onChange }) {
         </div>
 
         {/* الصف الثاني - المحاذاة والقوائم */}
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-0.5">
           {/* أزرار المحاذاة */}
           {alignmentButtons.map((button, index) => {
             const Icon = button.icon;
@@ -684,7 +790,7 @@ export default function SimpleEditor({ value = "", onChange }) {
           {/* أزرار التراجع والإعادة */}
           <button
             type="button"
-            onClick={() => execCommand("undo")}
+            onClick={handleUndo}
             className={styles.toolbarButton}
             title="تراجع (Ctrl+Z)"
           >
@@ -693,7 +799,7 @@ export default function SimpleEditor({ value = "", onChange }) {
 
           <button
             type="button"
-            onClick={() => execCommand("redo")}
+            onClick={handleRedo}
             className={styles.toolbarButton}
             title="إعادة (Ctrl+Y)"
           >
@@ -720,30 +826,139 @@ export default function SimpleEditor({ value = "", onChange }) {
         suppressContentEditableWarning={true}
       />
 
-      {/* إحصائيات وأزرار إضافية */}
+      {/* شريط الحالة السفلي */}
       <div className={styles.editorFooter}>
         <div className={styles.editorStats}>
-          <span>كلمات: {wordCount}</span>
-          <span>حروف: {charCount}</span>
+          <span>{wordCount} كلمة</span>
+          <span className={styles.statDot}>·</span>
+          <span>{charCount} حرف</span>
         </div>
-        <div className={styles.editorActions}>
-          <button
-            type="button"
-            onClick={clearContent}
-            className={`${styles.toolbarButton} ${styles.dangerButton}`}
-            title="مسح المحتوى"
-          >
-            <FaTrash size={14} />
-            <span>مسح</span>
+
+        <div className={styles.shortcutsList}>
+          <button type="button" onMouseDown={(e) => { e.preventDefault(); execCommand("bold"); }}>
+            <kbd>Ctrl+B</kbd> عريض
           </button>
-          <div className={styles.shortcutsList}>
-            <span>Ctrl+B: عريض</span>
-            <span>Ctrl+I: مائل</span>
-            <span>Ctrl+U: تحته خط</span>
-            <span>Ctrl+K: رابط</span>
+          <button type="button" onMouseDown={(e) => { e.preventDefault(); execCommand("italic"); }}>
+            <kbd>Ctrl+I</kbd> مائل
+          </button>
+          <button type="button" onMouseDown={(e) => { e.preventDefault(); execCommand("underline"); }}>
+            <kbd>Ctrl+U</kbd> خط
+          </button>
+          <button type="button" onMouseDown={(e) => { e.preventDefault(); insertLink(); }}>
+            <kbd>Ctrl+K</kbd> رابط
+          </button>
+          <button type="button" onMouseDown={(e) => { e.preventDefault(); handleUndo(); }}>
+            <kbd>Ctrl+Z</kbd> تراجع
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={clearContent}
+          className={styles.clearButton}
+          title="مسح المحتوى"
+        >
+          <FaTrash size={11} />
+          <span>مسح</span>
+        </button>
+      </div>
+
+      {showLinkModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] p-4"
+          onClick={() => setShowLinkModal(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowLinkModal(false);
+          }}
+        >
+          <div
+            dir="rtl"
+            className="w-full max-w-md rounded-2xl bg-white border border-gray-200 shadow-xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <FaLink className="text-primary" size={14} />
+                <span>إدراج رابط</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowLinkModal(false)}
+                className="w-7 h-7 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center transition-colors"
+                aria-label="إغلاق"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  عنوان الرابط (URL)
+                </label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  autoFocus
+                  value={linkUrl}
+                  onChange={(e) => {
+                    setLinkUrl(e.target.value);
+                    if (linkError) setLinkError("");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      confirmInsertLink();
+                    }
+                  }}
+                  placeholder="https://example.com"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  نص الرابط (اختياري)
+                </label>
+                <input
+                  type="text"
+                  value={linkText}
+                  onChange={(e) => setLinkText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      confirmInsertLink();
+                    }
+                  }}
+                  placeholder="النص الذي سيظهر للقارئ"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                />
+              </div>
+
+              {linkError && (
+                <p className="text-xs text-red-600 font-medium">{linkError}</p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowLinkModal(false)}
+                className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-colors"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                onClick={confirmInsertLink}
+                className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-colors"
+              >
+                إدراج الرابط
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

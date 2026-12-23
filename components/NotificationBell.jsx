@@ -10,7 +10,8 @@ import {
   ShoppingCart,
   MessageSquare,
   User,
-  Star
+  Star,
+  Trash2
 } from "lucide-react";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -21,6 +22,8 @@ export default function NotificationBell({ session }) {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   const isRTL = i18n.language === "ar";
 
@@ -87,6 +90,47 @@ export default function NotificationBell({ session }) {
       });
     } finally {
       setIsMarkingAll(false);
+    }
+  };
+
+  const deleteNotification = async (e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      setDeletingId(id);
+      await axios.delete(`/api/admin/notifications/${id}`);
+      if (notificationsData) {
+        mutateNotifications(
+          notificationsData.filter((n) => n._id !== id),
+          false
+        );
+      }
+    } catch {
+      Swal.fire({
+        title: t("common.error"),
+        text: isRTL ? "تعذر حذف الإشعار" : "Failed to delete notification",
+        icon: "error",
+        confirmButtonText: t("common.ok") || "OK",
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const deleteAllNotifications = async () => {
+    try {
+      setIsDeletingAll(true);
+      await axios.delete("/api/admin/notifications");
+      mutateNotifications([], false);
+    } catch {
+      Swal.fire({
+        title: t("common.error"),
+        text: isRTL ? "تعذر حذف الإشعارات" : "Failed to clear notifications",
+        icon: "error",
+        confirmButtonText: t("common.ok") || "OK",
+      });
+    } finally {
+      setIsDeletingAll(false);
     }
   };
 
@@ -200,9 +244,10 @@ export default function NotificationBell({ session }) {
               <BellIcon className="h-4.5 w-4.5 text-primary" />
               {t("notifications.title") || "Notifications"}
             </h3>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-1.5">
               {unreadCount > 0 && (
                 <button
+                  type="button"
                   onClick={markAllAsRead}
                   disabled={isMarkingAll}
                   className="btn btn-xs btn-ghost text-xs text-primary hover:bg-primary/10 gap-1 rounded-lg"
@@ -212,7 +257,23 @@ export default function NotificationBell({ session }) {
                   ) : (
                     <CheckIcon className="h-3 w-3" />
                   )}
-                  {t("notifications.markAll") || "Mark all as read"}
+                  {t("notifications.markAll") || (isRTL ? "تحديد الكل كمقروء" : "Mark all read")}
+                </button>
+              )}
+              {notifications.length > 0 && (
+                <button
+                  type="button"
+                  onClick={deleteAllNotifications}
+                  disabled={isDeletingAll}
+                  className="btn btn-xs btn-ghost text-xs text-red-600 hover:bg-red-50 gap-1 rounded-lg"
+                  title={isRTL ? "حذف جميع الإشعارات" : "Clear all notifications"}
+                >
+                  {isDeletingAll ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3 w-3" />
+                  )}
+                  <span>{isRTL ? "حذف الكل" : "Clear all"}</span>
                 </button>
               )}
             </div>
@@ -246,39 +307,57 @@ export default function NotificationBell({ session }) {
               notifications.map((notification) => {
                 const isUnread = !notification.readBy?.includes(session.user.id);
                 return (
-                  <Link
+                  <div
                     key={notification._id}
-                    href={notification.link || "#"}
-                    onClick={() => isUnread && markAsRead(notification._id)}
-                    className={`flex gap-3 p-3.5 transition-all duration-200 hover:bg-base-200/50 ${
+                    className={`group flex items-start gap-2 p-3.5 transition-all duration-200 hover:bg-base-200/50 ${
                       isUnread ? "bg-primary/5 hover:bg-primary/10" : "bg-base-100"
                     }`}
                   >
-                    <div className="flex-shrink-0 mt-0.5">{getNotificationIcon(notification.type)}</div>
-                    <div className="flex-1 min-w-0 flex flex-col gap-1">
-                      <div className="flex justify-between items-start gap-2">
-                        <p className={`text-sm text-gray-800 leading-normal ${isUnread ? "font-semibold" : "font-normal"}`}>
-                          {formatNotificationMessage(notification.message)}
-                        </p>
-                        {isUnread && (
-                          <span className="flex-shrink-0 w-2 h-2 rounded-full bg-primary mt-1.5 animate-pulse" title={t("notifications.new") || "New"} />
-                        )}
+                    <Link
+                      href={notification.link || "#"}
+                      onClick={() => isUnread && markAsRead(notification._id)}
+                      className="flex-1 min-w-0 flex gap-3"
+                    >
+                      <div className="flex-shrink-0 mt-0.5">{getNotificationIcon(notification.type)}</div>
+                      <div className="flex-1 min-w-0 flex flex-col gap-1">
+                        <div className="flex justify-between items-start gap-2">
+                          <p className={`text-sm text-gray-800 leading-normal ${isUnread ? "font-semibold" : "font-normal"}`}>
+                            {formatNotificationMessage(notification.message)}
+                          </p>
+                          {isUnread && (
+                            <span className="flex-shrink-0 w-2 h-2 rounded-full bg-primary mt-1.5 animate-pulse" title={t("notifications.new") || "New"} />
+                          )}
+                        </div>
+                        <div className="flex justify-between items-center text-[11px] text-gray-400 mt-0.5">
+                          <span>{new Date(notification.createdAt).toLocaleString(i18n.language, {
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit"
+                          })}</span>
+                          {notification.relatedUser?.name && (
+                            <span className="font-medium text-gray-500 max-w-[120px] truncate">
+                              {notification.relatedUser.name}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex justify-between items-center text-[11px] text-gray-400 mt-0.5">
-                        <span>{new Date(notification.createdAt).toLocaleString(i18n.language, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "numeric",
-                          minute: "2-digit"
-                        })}</span>
-                        {notification.relatedUser?.name && (
-                          <span className="font-medium text-gray-500 max-w-[120px] truncate">
-                            {notification.relatedUser.name}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={(e) => deleteNotification(e, notification._id)}
+                      disabled={deletingId === notification._id}
+                      className="flex-shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                      title={isRTL ? "حذف الإشعار" : "Delete notification"}
+                      aria-label={isRTL ? "حذف الإشعار" : "Delete notification"}
+                    >
+                      {deletingId === notification._id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
                 );
               })
             )}

@@ -1,4 +1,5 @@
 "use client";
+import PageLoader from "../../../components/PageLoader";
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -84,16 +85,7 @@ export default function WhatPeopleSayPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-green-50 font-mono px-4">
-        <div className="text-center">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <span className="text-gray-600 text-base sm:text-lg">
-            {t("loadingTestimonials")}
-          </span>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="page" label={t("loadingTestimonials")} />;
   }
 
   if (error) {

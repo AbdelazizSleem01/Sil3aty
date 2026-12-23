@@ -1,4 +1,5 @@
 "use client";
+import PageLoader from "../../../components/PageLoader";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
@@ -161,15 +162,7 @@ export default function OrdersPage() {
   }
 
   if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto px-4 py-8 text-center">
-        <h1 className="text-3xl font-bold mb-4">{t("yourOrders")}</h1>
-        <div className="flex justify-center items-center h-40">
-          <span className="loading loading-spinner text-primary"></span>
-          <p className=" mx-2 text-gray-700">{t("ordersLoading")}</p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="page" label={t("ordersLoading")} />;
   }
 
   if (error) {

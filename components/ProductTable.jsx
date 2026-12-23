@@ -174,9 +174,9 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
             const colors = parseColors(product.colors);
 
             return (
-              <div 
-                key={product._id} 
-                className="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group"
+              <div
+                key={product._id}
+                className="relative h-full bg-white border border-gray-200/80 rounded-2xl shadow-xs hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden group"
               >
                 {/* Image Section */}
                 <div className="relative aspect-square w-full bg-base-100 overflow-hidden border-b border-base-200">
@@ -213,69 +213,70 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
                 </div>
 
                 {/* Info Content */}
-                <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                  <div className="space-y-1.5">
-                    {/* Category & Brand badges */}
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="badge badge-ghost text-[10px] px-2 py-0.5 rounded-md font-medium text-primary bg-primary/5 uppercase">
-                        {getCategoryName(product.category)}
-                      </span>
-                      <span className="badge badge-ghost text-[10px] px-2 py-0.5 rounded-md font-medium text-secondary bg-secondary/5 uppercase">
-                        {getBrandName(product.brand)}
-                      </span>
-                    </div>
+                <div className="p-3.5 flex-1 flex flex-col gap-2.5">
+                  {/* Category & Brand single-line meta */}
+                  <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                    <span className="inline-block max-w-[52%] truncate text-[11px] px-2 py-0.5 rounded-md font-medium text-primary bg-primary/8 shrink-0">
+                      {getCategoryName(product.category)}
+                    </span>
+                    <span className="inline-block truncate text-[11px] px-2 py-0.5 rounded-md font-medium text-gray-600 bg-gray-100">
+                      {getBrandName(product.brand)}
+                    </span>
+                  </div>
 
-                    {/* Name */}
-                    <Link
-                      href={`/product/${product._id}`}
-                      className="font-bold text-gray-800 hover:text-primary transition-colors block text-base line-clamp-1 leading-snug"
-                      target="_blank"
-                    >
-                      {product.name}
-                    </Link>
+                  {/* Name */}
+                  <Link
+                    href={`/product/${product._id}`}
+                    className="font-bold text-gray-900 hover:text-primary transition-colors block text-sm sm:text-[15px] line-clamp-1 leading-snug"
+                    target="_blank"
+                    title={product.name}
+                  >
+                    {product.name}
+                  </Link>
 
-                    {/* Pricing */}
-                    <div className="flex items-baseline gap-2">
-                      {hasSale ? (
-                        <>
-                          <span className="text-lg font-black text-emerald-600">
+                  {/* Pricing (never wraps currency symbol onto 2 lines) */}
+                  <div className="flex items-center justify-between gap-2 min-h-[26px]">
+                    {hasSale ? (
+                      <>
+                        <div className="flex items-baseline gap-1.5 min-w-0">
+                          <span className="text-[15px] font-extrabold text-primary whitespace-nowrap">
                             {formatPrice(product.discountPrice, product, "discount", false, baseCurrency)}
                           </span>
-                          <span className="text-xs text-gray-400 line-through">
+                          <span className="text-[11px] text-gray-400 line-through whitespace-nowrap">
                             {formatPrice(product.price, product, "price", false, baseCurrency)}
                           </span>
-                          <span className="text-[10px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
-                            {discountPercent}% OFF
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-lg font-black text-gray-800">
-                          {formatPrice(product.price, product, "price", false, baseCurrency)}
+                        </div>
+                        <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-100 px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0">
+                          -{discountPercent}%
                         </span>
-                      )}
-                    </div>
+                      </>
+                    ) : (
+                      <span className="text-[15px] font-extrabold text-gray-900 whitespace-nowrap">
+                        {formatPrice(product.price, product, "price", false, baseCurrency)}
+                      </span>
+                    )}
                   </div>
 
                   {/* Stock Level indicator */}
-                  <div className="pt-2 border-t border-base-200 flex items-center justify-between">
-                    <span className="text-xs text-gray-400 flex items-center gap-1">
-                      <ShoppingCart className="w-3.5 h-3.5" />
-                      {isRTL ? "المخزون" : "Stock"}:
+                  <div className="mt-auto pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
+                    <span className="text-xs text-gray-500 flex items-center gap-1 whitespace-nowrap">
+                      <ShoppingCart className="w-3.5 h-3.5 text-gray-400" />
+                      {isRTL ? "المخزون" : "Stock"}
                     </span>
                     {product.countInStock > 10 ? (
-                      <span className="badge badge-success text-white text-[10px] gap-1 px-2 font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold whitespace-nowrap">
                         <CheckCircle className="w-3 h-3" />
                         {product.countInStock} {isRTL ? "متوفر" : "In Stock"}
                       </span>
                     ) : product.countInStock > 0 ? (
-                      <span className="badge badge-warning text-white text-[10px] gap-1 px-2 font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-semibold whitespace-nowrap">
                         <AlertTriangle className="w-3 h-3" />
-                        {product.countInStock} {isRTL ? "متبقي قليل" : "Low Stock"}
+                        {product.countInStock} {isRTL ? "قليل" : "Low"}
                       </span>
                     ) : (
-                      <span className="badge badge-error text-white text-[10px] gap-1 px-2 font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200/70 text-[11px] font-semibold whitespace-nowrap">
                         <XCircle className="w-3 h-3" />
-                        {isRTL ? "نفذ" : "Out of Stock"}
+                        {isRTL ? "نفذ" : "Out"}
                       </span>
                     )}
                   </div>

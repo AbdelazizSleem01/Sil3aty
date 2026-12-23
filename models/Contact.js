@@ -27,4 +27,6 @@ const ContactSchema = new mongoose.Schema({
   },
 });
 
+ContactSchema.index({ createdAt: -1, _id: -1 });
+
 export default mongoose.models.Contact || mongoose.model('Contact', ContactSchema);

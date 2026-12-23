@@ -46,3 +46,21 @@ export async function POST(req) {
     return NextResponse.json({ error: "Failed to mark notification as read" }, { status: 500 });
   }
 }
+
+export async function DELETE() {
+  const { session, errorResponse } = await requireAuth();
+  if (errorResponse) return errorResponse;
+
+  await dbConnect();
+
+  try {
+    await Notification.updateMany(
+      { recipients: session.user.id },
+      { $pull: { recipients: session.user.id, readBy: session.user.id } }
+    );
+    await Notification.deleteMany({ recipients: { $size: 0 } });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Failed to delete notifications" }, { status: 500 });
+  }
+}

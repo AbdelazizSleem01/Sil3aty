@@ -90,7 +90,15 @@ export async function GET(req) {
 
     // Return feedbacks but avoid sending large base64 payloads.
     // If a stored `userImage` is not a remote URL, replace with default avatar.
-    const feedbacks = await Feedback.find({}).lean();
+    const url = new URL(req.url);
+    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10) || 1, 1);
+    const rawLimit = parseInt(url.searchParams.get("limit") || "50", 10) || 50;
+    const limit = Math.min(Math.max(rawLimit, 1), 100);
+    const feedbacks = await Feedback.find({})
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean();
     const updatedFeedbacks = feedbacks.map((feedback) => ({
       ...feedback,
       userImage:

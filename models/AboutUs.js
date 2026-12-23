@@ -124,14 +124,13 @@ const aboutUsSchema = new mongoose.Schema(
   }
 );
 
-aboutUsSchema.pre("save", async function (next) {
+aboutUsSchema.pre("save", async function () {
   if (this.isActive) {
     await this.constructor.updateMany(
       { _id: { $ne: this._id } },
       { isActive: false }
     );
   }
-  next();
 });
 
 const AboutUs =

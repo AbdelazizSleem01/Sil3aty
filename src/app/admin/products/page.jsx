@@ -1,4 +1,5 @@
 "use client";
+import SearchInput from "../../../../components/SearchInput";
 import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
@@ -269,18 +270,13 @@ export default function AdminProducts() {
         <div className="bg-base-100 rounded-2xl border border-base-300 p-5 shadow-sm">
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
             <div className="flex-1 w-full">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder={t("searchProducts") || "Search products by name, category, brand, or description..."}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="input input-bordered w-full pr-12 focus:ring-primary focus:border-primary rounded-xl"
-                />
-                <button type="button" className="absolute top-1/2 -translate-y-1/2 right-4 text-gray-400">
-                  <Search className="w-5 h-5" />
-                </button>
-              </div>
+              <SearchInput
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onClear={() => setSearchTerm("")}
+                placeholder={t("searchProducts") || "Search products by name, category, brand, or description..."}
+                size="md"
+              />
             </div>
             <div className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
               <Box className="w-4 h-4 text-primary" />
