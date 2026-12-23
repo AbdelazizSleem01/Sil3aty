@@ -50,7 +50,8 @@ export default function DiscountedProductsPage() {
       (product) =>
         product.discountPrice &&
         product.discountPrice > 0 &&
-        product.discountPrice < product.price
+        product.discountPrice < product.price &&
+        Number(product.countInStock || 0) > 0
     );
   }, [allProducts]);
 

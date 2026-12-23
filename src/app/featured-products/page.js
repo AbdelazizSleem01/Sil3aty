@@ -318,9 +318,6 @@ export default function FeaturedProductsPage() {
                           <p className="text-sm font-semibold text-red-600">
                             {t("save")} {formatPrice(product.price - product.discountPrice, product, "diff")}
                           </p>
-                          <p className="text-xs text-gray-500">
-                            {t("youSave")} {discountPercent}%
-                          </p>
                         </div>
                       )}
                     </div>
