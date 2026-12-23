@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
+import { translateColor, getColorCss } from "../../../../lib/colorLabels";
 import "../../../../i18n";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
@@ -521,21 +522,28 @@ export default function ProductPage() {
                     {t("color")}
                   </h3>
                   <div className="flex flex-wrap gap-3">
-                    {product.colors.map((color) => (
-                      <button
-                        key={color}
-                        onClick={() => setSelectedColor(color)}
-                        className={`rounded-xl border-1 transition-all duration-300 shadow-md p-2  text-white ${
-                          selectedColor === color
-                            ? "border-green-600 scale-110 ring-4 ring-green-200"
-                            : "border-gray-300 hover:border-green-400 hover:scale-105"
-                        }`}
-                        style={{ backgroundColor: color }}
-                        title={color}
-                      >
-                        {color}
-                      </button>
-                    ))}
+                    {product.colors.map((color) => {
+                      const label = translateColor(color, i18n.language === "ar");
+                      return (
+                        <button
+                          key={color}
+                          type="button"
+                          onClick={() => setSelectedColor(color)}
+                          className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-semibold transition-all duration-200 bg-white text-gray-800 cursor-pointer ${
+                            selectedColor === color
+                              ? "border-emerald-600 ring-2 ring-emerald-200 shadow-md"
+                              : "border-gray-300 hover:border-emerald-400"
+                          }`}
+                          title={label}
+                        >
+                          <span
+                            className="w-4 h-4 rounded-full border border-gray-400 shrink-0"
+                            style={{ backgroundColor: getColorCss(color) }}
+                          />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}

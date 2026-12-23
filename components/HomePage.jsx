@@ -2,9 +2,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import SpinWheelModal from "./SpinWheelModal";
+
 import { useEffect, useState, Suspense } from "react";
 import { useTranslation } from "react-i18next";
+import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import { useCompare } from "./CompareContext";
 import { useWishlist } from "./WishlistContext";
@@ -32,8 +33,6 @@ import {
 
 // Lazy load sections for better performance
 const NewsletterSection = dynamic(() => import("@/app/subscribe/page"), { ssr: false });
-const FeedbackForm = dynamic(() => import("@/app/feedback/page"), { ssr: false });
-const WhatPeopleSayPage = dynamic(() => import("@/app/what-people-say/page"), { ssr: false });
 const CategoryProductsPage = dynamic(() => import("@/app/category/page"), { ssr: false });
 const FeaturedProductsPage = dynamic(() => import("@/app/featured-products/page"), { ssr: false });
 const TopSellingProductsPage = dynamic(() => import("@/app/top-selling/page"), { ssr: false });
@@ -43,6 +42,7 @@ const BrandsPage = dynamic(() => import("@/app/brands/page"), { ssr: false });
 
 function CountdownTimer({ endDate, format = "hours" }) {
   const { t, i18n } = useTranslation();
+  const { data: session } = useSession();
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -122,8 +122,13 @@ function LimitedTimeOffersSection() {
 
   const { data: discountedData, error: discountedError } = useSWR("/api/products/discounted");
 
-  const limitedOffers = discountedData
-    ? discountedData.filter((p) => p.discountEndDate).slice(0, 4)
+  const limitedOffers = Array.isArray(discountedData)
+    ? (discountedData.filter((p) => p.discountEndDate).length > 0
+        ? discountedData.filter((p) => p.discountEndDate)
+        : discountedData
+      )
+        .filter((p) => Number(p.countInStock ?? 1) > 0)
+        .slice(0, 4)
     : [];
 
   const loading = !discountedData && !discountedError;
@@ -305,6 +310,7 @@ function LimitedTimeOffersSection() {
 
 export default function HomePage() {
   const { t, i18n } = useTranslation();
+  const { data: session } = useSession();
   const isRTL = i18n.language === "ar";
   const { formatPrice } = useCurrency();
   const [isVisible, setIsVisible] = useState(false);
@@ -339,8 +345,8 @@ export default function HomePage() {
 
     fetchLatestBlogs();
 
-    document.documentElement.dir = isRTL ? "rtl" : "ltr";
-    document.documentElement.lang = i18n.language;
+
+
   }, [isRTL, i18n.language]);
 
   return (

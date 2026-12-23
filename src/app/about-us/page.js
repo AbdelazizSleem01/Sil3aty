@@ -27,6 +27,7 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import Image from "next/image";
+import { useTranslation } from "react-i18next";
 
 const SectionWrapper = ({ children, delay = 0 }) => {
   const [ref, inView] = useInView({
@@ -263,6 +264,8 @@ const ArrowRight = ({ className }) => (
 );
 
 export default function AboutPage() {
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === "ar";
   const [aboutData, setAboutData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -287,7 +290,7 @@ export default function AboutPage() {
       const data = await response.json();
       setAboutData(data);
     } catch (err) {
-      toast.error("Failed to load about us content");
+      toast.error(isRTL ? "فشل في تحميل محتوى صفحة من نحن" : "Failed to load about us content");
     } finally {
       setLoading(false);
     }
@@ -308,7 +311,7 @@ export default function AboutPage() {
             transition={{ delay: 0.5 }}
             className="text-2xl font-semibold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
           >
-            Loading Amazing Content...
+            {isRTL ? "جاري تحميل المحتوى..." : "Loading Content..."}
           </motion.div>
         </div>
       </div>
@@ -321,11 +324,10 @@ export default function AboutPage() {
         <div className="text-center p-8">
           <div className="text-8xl mb-6">🚀</div>
           <div className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
-            Content Coming Soon
+            {isRTL ? "المحتوى قادم قريباً" : "Content Coming Soon"}
           </div>
           <p className="text-gray-600 max-w-md">
-            We're preparing something extraordinary for you. Please check back
-            soon!
+            {isRTL ? "نقوم بتجهيز محتوى مميز لك، يرجى العودة قريباً." : "We are preparing content for you. Please check back soon!"}
           </p>
         </div>
       </div>
@@ -333,7 +335,7 @@ export default function AboutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-base-100 via-base-200 to-primary/5 overflow-hidden">
+    <div dir={isRTL ? "rtl" : "ltr"} className="min-h-screen bg-gradient-to-br from-base-100 via-base-200 to-primary/5 overflow-hidden">
       <section className="relative py-14 flex items-center justify-center bg-gradient-to-br from-primary/10 via-base-100 to-secondary/10 overflow-hidden">
         <FloatingElements />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent"></div>
@@ -347,7 +349,7 @@ export default function AboutPage() {
           >
             <Sparkles className="w-5 h-5 text-primary" />
             <span className="text-sm font-semibold text-gray-700">
-              WELCOME TO Sil3aty
+              {isRTL ? "أهلاً بك في سلعتى" : "WELCOME TO Sil3aty"}
             </span>
           </motion.div>
 

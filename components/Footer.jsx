@@ -339,7 +339,7 @@ export default function Footer() {
                     </Link>{" "}
                   </p>
                   <p className="text-sm ">
-                    © {new Date().getFullYear()} Sil3aty.{" "}
+                    © {new Date().getFullYear()} {"Sil3aty. "}
                     {t("allRightsReserved")}
                   </p>
                 </div>

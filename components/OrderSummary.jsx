@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Truck, BadgeCheck, Loader2, ShoppingCart, XCircle, Tag, Check, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCurrency } from './CurrencyContext';
+import { translateColor, getColorCss } from '../lib/colorLabels';
 
 export default function OrderSummary({
   cart,
@@ -19,7 +20,7 @@ export default function OrderSummary({
   removeCoupon,
   calculateFinalTotal
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatPrice, getProductPrice } = useCurrency();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -103,7 +104,7 @@ export default function OrderSummary({
                         </span>
                         <div
                           className="w-4 h-4 rounded-full border"
-                          style={{ backgroundColor: item.color || '#cccccc' }}
+                          style={{ backgroundColor: getColorCss(item.color) }}
                         />
                       </div>
                       <div className="flex justify-between items-center mt-2">

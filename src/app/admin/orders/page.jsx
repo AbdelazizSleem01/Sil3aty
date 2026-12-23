@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import Swal from "sweetalert2";
 import { useCurrency } from "../../../../components/CurrencyContext";
+import { translateColor, getColorCss } from "../../../../lib/colorLabels";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -473,7 +474,7 @@ export default function AdminOrdersPage() {
     if (order.discountAmount > 0) {
       doc.setTextColor(...successColor);
       doc.text(`${labels.discount} (${order.discountCode}):`, 129, finalY + 12);
-      doc.text(`-$${order.discountAmount.toFixed(2)}`, 191, finalY + 12, { align: "right" });
+      doc.text(`-${formatPrice(order.discountAmount)}`, 191, finalY + 12, { align: "right" });
       doc.setTextColor(...darkSlate);
       offset = 6;
     }
@@ -481,7 +482,7 @@ export default function AdminOrdersPage() {
     // Shipping
     doc.text(`${labels.shipping}:`, 129, finalY + 12 + offset);
     const shipping = order.shippingCost || 0;
-    doc.text(`$${shipping.toFixed(2)}`, 191, finalY + 12 + offset, { align: "right" });
+    doc.text(`${formatPrice(shipping)}`, 191, finalY + 12 + offset, { align: "right" });
 
     // Total
     doc.setDrawColor(226, 232, 240);
@@ -620,13 +621,13 @@ export default function AdminOrdersPage() {
     if (order.discountAmount > 0) {
       doc.setTextColor(...successColor);
       doc.text(`Discount (${order.discountCode}):`, 5, yPos);
-      doc.text(`-$${order.discountAmount.toFixed(2)}`, 75, yPos, { align: "right" });
+      doc.text(`-${formatPrice(order.discountAmount)}`, 75, yPos, { align: "right" });
       doc.setTextColor(...secondaryColor);
       yPos += 4;
     }
 
     doc.text("Shipping:", 5, yPos);
-    doc.text(`$${(order.shippingCost || 0).toFixed(2)}`, 75, yPos, { align: "right" });
+    doc.text(`${formatPrice(order.shippingCost || 0)}`, 75, yPos, { align: "right" });
     yPos += 4.5;
 
     // Final Total Box
@@ -961,14 +962,14 @@ export default function AdminOrdersPage() {
                   ? `
                 <div class="summary-row discount">
                   <span>${isAr ? "الخصم" : "Discount"} (${order.discountCode}):</span>
-                  <span>-$${order.discountAmount.toFixed(2)}</span>
+                  <span>-${formatPrice(order.discountAmount)}</span>
                 </div>
               `
                   : ""
               }
               <div class="summary-row">
                 <span>${isAr ? "مصاريف الشحن" : "Shipping"}:</span>
-                <span>$${(order.shippingCost || 0).toFixed(2)}</span>
+                <span>${formatPrice(order.shippingCost || 0)}</span>
               </div>
               <div class="summary-row total">
                 <span>${isAr ? "الإجمالي النهائي" : "Total"}:</span>
@@ -1171,7 +1172,7 @@ export default function AdminOrdersPage() {
             <div className="flex items-center justify-between relative z-10">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider truncate">{isRTL ? "إجمالي المبيعات" : "Total Revenue"}</p>
-                <p className="text-2xl font-extrabold text-success mt-1 truncate" title={`$${stats.revenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}>
+                <p className="text-2xl font-extrabold text-success mt-1 truncate" title={formatPrice(stats.revenue)}>
                   {formatRevenue(stats.revenue)}
                 </p>
               </div>
@@ -1378,9 +1379,16 @@ export default function AdminOrdersPage() {
                             </h3>
                           </div>
                           <div className="space-y-2 text-sm">
-                            <p className="text-gray-700 font-semibold">
-                              {order.shippingAddress?.firstName} {order.shippingAddress?.lastName}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-gray-700 font-semibold">
+                                {[order.shippingAddress?.firstName, order.shippingAddress?.lastName].filter(Boolean).join(" ") || "—"}
+                              </p>
+                              {(order.isGuest || !order.user) && (
+                                <span className="badge badge-sm badge-warning font-medium">
+                                  {isRTL ? "عميل زائر" : "Guest"}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-gray-500 flex items-center gap-2">
                               <Mail className="w-4 h-4 text-gray-400" />
                               {order.shippingAddress?.email}
@@ -1405,12 +1413,28 @@ export default function AdminOrdersPage() {
                             <p className="text-gray-700">
                               {order.shippingAddress?.address}
                             </p>
+                            {order.shippingAddress?.governorate && (
+                              <p className="text-gray-600 font-medium">
+                                {isRTL ? "المحافظة: " : "Governorate: "}
+                                {order.shippingAddress.governorate}
+                              </p>
+                            )}
                             <p className="text-gray-500">
-                              {order.shippingAddress?.city}, {order.shippingAddress?.country}
+                              {[
+                                order.shippingAddress?.city,
+                                order.shippingAddress?.country === "EG"
+                                  ? isRTL ? "مصر" : "Egypt"
+                                  : order.shippingAddress?.country,
+                              ]
+                                .filter(Boolean)
+                                .join(isRTL ? "، " : ", ")}
                             </p>
-                            <p className="text-xs text-gray-400">
-                              {t("adminOrders.postalCode")}: {order.shippingAddress?.postalCode}
-                            </p>
+                            {order.shippingAddress?.note && (
+                              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg p-2 mt-1">
+                                <span className="font-bold">{isRTL ? "ملاحظات: " : "Note: "}</span>
+                                {order.shippingAddress.note}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1458,10 +1482,10 @@ export default function AdminOrdersPage() {
                                         <div className="flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-lg border border-base-300">
                                           <div
                                             className="w-2.5 h-2.5 rounded-full border border-gray-300"
-                                            style={{ backgroundColor: item.color }}
+                                            style={{ backgroundColor: getColorCss(item.color) }}
                                           />
                                           <span className="text-[10px] text-gray-600 font-medium">
-                                            {item.color}
+                                            {translateColor(item.color, isRTL)}
                                           </span>
                                         </div>
                                       )}
@@ -1525,7 +1549,7 @@ export default function AdminOrdersPage() {
                             <div className="flex justify-between">
                               <span>{t("adminOrders.originalPrice")}</span>
                               <span className="font-semibold text-gray-800">
-                                ${order.subTotal?.toFixed(2) || order.totalPrice.toFixed(2)}
+                                {formatPrice(order.subTotal || order.totalPrice || 0)}
                               </span>
                             </div>
                             {order.discountAmount > 0 && (
@@ -1537,7 +1561,7 @@ export default function AdminOrdersPage() {
                             {order.shippingCost > 0 && (
                               <div className="flex justify-between">
                                 <span>{t("adminOrders.shippingCost")}</span>
-                                <span className="font-semibold text-gray-800">${order.shippingCost.toFixed(2)}</span>
+                                <span className="font-semibold text-gray-800">{formatPrice(order.shippingCost || 0)}</span>
                               </div>
                             )}
                             <div className="border-t border-base-200 pt-3 mt-1 flex justify-between items-center text-base font-black text-primary">

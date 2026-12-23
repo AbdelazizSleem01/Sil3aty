@@ -445,7 +445,7 @@ export default function StatisticsPage() {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-indigo-600">
-                        ${user.totalSpent?.toFixed(2)}
+                        {formatPrice(user.totalSpent || 0)}
                       </p>
                       <p className="text-xs text-gray-500">{t("totalSpent")}</p>
                     </div>
@@ -548,11 +548,7 @@ export default function StatisticsPage() {
               icon={<BarChart3 className="w-8 h-8" />}
               title={t("avgDiscount")}
               value={
-                stats.coupons.totalUsage > 0
-                  ? `$${(
-                      stats.coupons.totalRevenue / stats.coupons.totalUsage
-                    ).toFixed(2)}`
-                  : "$0.00"
+                formatPrice(stats.coupons.totalUsage > 0 ? stats.coupons.totalRevenue / stats.coupons.totalUsage : 0)
               }
               subtitle={t("perUsage")}
               color="bg-purple-100 text-purple-600"

@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, MessageCircle, ShoppingBag, UserPlus, Banknote } from "lucide-react";
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201007488071";
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201012105407";
 
 function OrderSuccessContent() {
   const { t, i18n } = useTranslation();

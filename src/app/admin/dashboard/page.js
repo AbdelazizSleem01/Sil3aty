@@ -392,9 +392,7 @@ export default function AdminDashboard() {
                       key={order._id}
                       icon={<ShoppingCart className="w-5 h-5 text-green-500" />}
                       title={`${t("order")} #${order._id.slice(-6)}`}
-                      description={`${order.status} - $${
-                        order.totalPrice?.toFixed(2) ?? "0.00"
-                      }`}
+                      description={`${isRTL ? ({ processing: "قيد التجهيز", shipped: "تم الشحن", delivered: "تم التوصيل", cancelled: "ملغي", completed: "مكتمل", pending: "قيد الانتظار" }[order.status] || order.status) : order.status} — ${formatPrice(order.finalTotal || order.totalPrice || 0)}`}
                       time={new Date(order.createdAt).toLocaleDateString(
                         i18n.language
                       )}

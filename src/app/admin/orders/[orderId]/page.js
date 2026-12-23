@@ -256,8 +256,7 @@ const OrderDetails = () => {
           </div>
           {order.discountCode && (
             <div className="stat-desc text-success font-semibold">
-              {currentT.coupon}: {order.discountCode} (-$
-              {order.discountAmount?.toFixed(2) || "0.00"})
+              {currentT.coupon}: {order.discountCode} (-{formatPrice(order.discountAmount || 0)})
             </div>
           )}
         </div>{" "}
@@ -306,7 +305,7 @@ const OrderDetails = () => {
               <div className="flex justify-between">
                 <span className="text-gray-600">{currentT.subtotal}</span>
                 <span className="font-semibold">
-                  ${order.subTotal?.toFixed(2) || order.totalPrice.toFixed(2)}
+                  {formatPrice(order.subTotal || order.totalPrice || 0)}
                 </span>
               </div>
 
@@ -320,7 +319,7 @@ const OrderDetails = () => {
               {order.shippingCost > 0 && (
                 <div className="flex justify-between">
                   <span className="text-gray-600">{currentT.shipping}</span>
-                  <span className="font-semibold">${order.shippingCost.toFixed(2)}</span>
+                  <span className="font-semibold">{formatPrice(order.shippingCost || 0)}</span>
                 </div>
               )}
 
@@ -446,7 +445,7 @@ const OrderDetails = () => {
                 <div className="flex justify-between">
                   <span className="text-gray-500">{currentT.country}</span>
                   <span className="font-medium">
-                    {order.shippingAddress?.country}
+                    {order.shippingAddress?.country === "EG" ? (isRTL ? "مصر" : "Egypt") : order.shippingAddress?.country}
                   </span>
                 </div>
               </div>

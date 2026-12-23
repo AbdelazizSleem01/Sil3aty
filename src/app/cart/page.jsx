@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { Trash2, ShoppingBag, Tag, Check, X, Loader2, AlertTriangle } from "lucide-react";
 import { useCurrency } from "../../../components/CurrencyContext";
 import { useCart } from "../../../components/CartContext";
+import { translateColor } from "../../../lib/colorLabels";
 
 export default function CartPage() {
   const { data: session, status } = useSession();
@@ -305,7 +306,7 @@ export default function CartPage() {
                         )}
                         {item.color && (
                           <span className="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-medium">
-                            {item.color}
+                            {translateColor(item.color, isRTL)}
                           </span>
                         )}
                       </div>

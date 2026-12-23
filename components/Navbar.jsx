@@ -46,7 +46,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const isRTL = i18n.language === "ar";
 
-  const { data: categoriesData } = useSWR("/api/category");
+  const { data: categoriesData, isLoading: categoriesLoading } = useSWR("/api/category");
   const { data: profileData } = useSWR(session?.user ? "/api/profile" : null);
 
   const categories = categoriesData || [];
@@ -197,7 +197,7 @@ export default function Navbar() {
                     ))
                   ) : (
                     <li className="px-3 py-2 text-xs text-gray-500 italic">
-                      {t("noCategoriesAvailable")}
+                      {categoriesLoading ? (isRTL ? "جاري التحميل..." : "Loading...") : t("noCategoriesAvailable")}
                     </li>
                   )}
                 </ul>
@@ -299,6 +299,7 @@ export default function Navbar() {
         user={user}
         session={session}
         categories={categories}
+          categoriesLoading={categoriesLoading}
         cartItemsCount={cartItemsCount}
         isRTL={isRTL}
         t={t}
@@ -365,6 +366,7 @@ function MobileMenu({
   user,
   session,
   categories,
+  categoriesLoading,
   cartItemsCount,
   isRTL,
   t,
@@ -495,7 +497,7 @@ function MobileMenu({
                 ))
               ) : (
                 <div className="px-3 py-2 text-xs text-gray-500 italic">
-                  {t("noCategoriesAvailable")}
+                  {categoriesLoading ? (isRTL ? "جاري التحميل..." : "Loading...") : t("noCategoriesAvailable")}
                 </div>
               )}
             </div>

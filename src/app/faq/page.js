@@ -1,329 +1,88 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
-import {
-  HelpCircle,
-  Truck,
-  CreditCard,
-  Shield,
-  RefreshCw,
-  Package,
-  MessageSquare,
-  Clock,
-  Globe,
-  Gift,
-  Search,
-  X,
-} from "lucide-react";
-import Head from "next/head";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { HelpCircle, ChevronDown, Phone, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
-const faqCategories = [
-  {
-    name: "Orders & Shipping",
-    icon: <Truck className="w-5 h-5" />,
-    items: [
-      {
-        question: "How do I track my order?",
-        answer:
-          "You'll receive a tracking number via email once your order ships. You can enter this number in our Track Order page or directly on the carrier's website.",
-        icon: <Package className="w-4 h-4 mr-2" />,
-      },
-      {
-        question: "What shipping options are available?",
-        answer:
-          "We offer standard (3-5 business days), express (1-2 business days), and international shipping (7-14 business days). Free shipping is available for orders over $50.",
-        icon: <Clock className="w-4 h-4 mr-2" />,
-      },
-      {
-        question: "Do you ship internationally?",
-        answer:
-          "Yes! We ship to over 50 countries worldwide. International orders may be subject to customs fees upon delivery.",
-        icon: <Globe className="w-4 h-4 mr-2" />,
-      },
-    ],
-  },
-  {
-    name: "Payments & Pricing",
-    icon: <CreditCard className="w-5 h-5" />,
-    items: [
-      {
-        question: "What payment methods do you accept?",
-        answer:
-          "We accept Visa, Mastercard, American Express, PayPal, Apple Pay, and Google Pay. All transactions are securely processed with 256-bit encryption.",
-        icon: <CreditCard className="w-4 h-4 mr-2" />,
-      },
-      {
-        question: "Do you offer discounts or promotions?",
-        answer:
-          "Yes! Subscribe to our newsletter for 10% off your first order. We also run seasonal promotions and offer student/military discounts.",
-        icon: <Gift className="w-4 h-4 mr-2" />,
-      },
-    ],
-  },
-  {
-    name: "Returns & Warranty",
-    icon: <RefreshCw className="w-5 h-5" />,
-    items: [
-      {
-        question: "What's your return policy?",
-        answer:
-          "We offer a 30-day hassle-free return policy. Items must be unused with original packaging. Start your return in the Orders section of your account.",
-        icon: <RefreshCw className="w-4 h-4 mr-2" />,
-      },
-      {
-        question: "Do your products come with a warranty?",
-        answer:
-          "Most products come with a 1-year manufacturer warranty. Extended warranties are available for purchase at checkout for eligible items.",
-        icon: <Shield className="w-4 h-4 mr-2" />,
-      },
-    ],
-  },
-  {
-    name: "Customer Support",
-    icon: <MessageSquare className="w-5 h-5" />,
-    items: [
-      {
-        question: "How can I contact customer service?",
-        answer:
-          "Our support team is available 24/7 via live chat, email (support@Sil3aty.com), or phone (1-800-Sil3aty-NOW). Average response time is under 15 minutes.",
-        icon: <MessageSquare className="w-4 h-4 mr-2" />,
-      },
-      {
-        question: "Do you have a physical store?",
-        answer:
-          "We're currently online-only, but you can find select Sil3aty products at our partner retailers nationwide. Check our Store Locator for details.",
-        icon: <HelpCircle className="w-4 h-4 mr-2" />,
-      },
-    ],
-  },
-];
+const FAQ_DATA = {
+  ar: [
+    { q: "كيف يمكنني إتمام الطلب من المتجر؟", a: "اختر المنتج والمقاس واللون المناسبين، أضفه إلى السلة، ثم انتقل لإتمام الطلب كزائر أو بحسابك واختر الدفع عند الاستلام أو عبر واتساب." },
+    { q: "هل أحتاج لإنشاء حساب قبل الطلب؟", a: "لا، يمكنك إتمام الطلب مباشرة كزائر بإدخال الاسم ورقم الهاتف والعنوان فقط." },
+    { q: "ما هي طرق الدفع المتاحة؟", a: "نوفر الدفع نقداً عند الاستلام في جميع المحافظات، بالإضافة إلى الدفع الإلكتروني بالبطاقة البنكية." },
+    { q: "كم تستغرق مدة التوصيل؟", a: "التوصيل داخل القاهرة والجيزة خلال 1 إلى 3 أيام عمل، ولباقي المحافظات خلال 2 إلى 5 أيام عمل." },
+    { q: "هل يمكنني معاينة المنتج أو استبداله؟", a: "نعم، يمكنك الاستبدال أو الاسترجاع خلال 14 يوماً من الاستلام بشرط أن يكون المنتج بحالته الأصلية وبكامل ملحقاته." },
+    { q: "كيف أتابع حالة طلبي؟", a: "بعد تأكيد الطلب يظهر لك رقم الطلب مباشرة، ويمكنك التواصل معنا عبر واتساب على 01012105407 أو من صفحة طلباتي إذا كنت مسجلاً." },
+  ],
+  en: [
+    { q: "How do I place an order?", a: "Select your product, size, and color, add it to your cart, then proceed to checkout as a guest or signed-in user with Cash on Delivery or WhatsApp." },
+    { q: "Do I need to create an account to order?", a: "No, you can place an order directly as a guest using your name, phone number, and delivery address." },
+    { q: "What payment methods are available?", a: "We offer Cash on Delivery across Egypt as well as online card payments." },
+    { q: "How long does delivery take?", a: "Delivery takes 1–3 business days inside Cairo & Giza, and 2–5 business days to other governorates." },
+    { q: "Can I exchange or return a product?", a: "Yes, exchanges and returns are accepted within 14 days of delivery as long as the item is unused in its original condition." },
+    { q: "How can I track my order?", a: "You receive an order number immediately upon confirmation, and you can reach us on WhatsApp at +20 1012105407 or check My Orders if signed in." },
+  ],
+};
 
-export default function FAQ() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState(null);
-
-  useEffect(() => {
-    document.title = "Sil3aty - Frequently Asked Questions";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Get answers to your most frequently asked questions about Sil3aty, our online store. View our FAQ page for a comprehensive list of frequently asked questions and their answers."
-      );
-    }
-  }, []);
-
-  const allQuestions = useMemo(() => {
-    return faqCategories.flatMap((category) =>
-      category.items.map((item) => ({
-        ...item,
-        categoryName: category.name,
-        categoryIcon: category.icon,
-      }))
-    );
-  }, []);
-
-  const filteredQuestions = useMemo(() => {
-    if (!searchQuery.trim()) {
-      if (activeCategory) {
-        return allQuestions.filter((q) => q.categoryName === activeCategory);
-      }
-      return allQuestions;
-    }
-
-    const query = searchQuery.toLowerCase();
-    return allQuestions.filter(
-      (q) =>
-        q.question.toLowerCase().includes(query) ||
-        q.answer.toLowerCase().includes(query)
-    );
-  }, [searchQuery, allQuestions, activeCategory]);
-
-  const groupedQuestions = useMemo(() => {
-    const groups = {};
-    filteredQuestions.forEach((q) => {
-      if (!groups[q.categoryName]) {
-        groups[q.categoryName] = {
-          icon: q.categoryIcon,
-          items: [],
-        };
-      }
-      groups[q.categoryName].items.push(q);
-    });
-    return groups;
-  }, [filteredQuestions]);
-
-  const handleSearch = (e) => {
-    setSearchQuery(e.target.value);
-    setActiveCategory(null);
-  };
-
-  const handleCategoryClick = (category) => {
-    setActiveCategory(activeCategory === category ? null : category);
-    setSearchQuery("");
-  };
+export default function FAQPage() {
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === "ar";
+  const items = isRTL ? FAQ_DATA.ar : FAQ_DATA.en;
+  const [openIdx, setOpenIdx] = useState(0);
 
   return (
-    <>
-      <Head>
-        <meta name="title" content="Sil3aty - Frequently Asked Questions" />
-        <meta
-          name="description"
-          content="Find answers to common questions about ordering, shipping, returns, and more at Sil3aty."
-        />
-      </Head>
-
-      <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center justify-center p-4 rounded-full bg-primary/10 mb-6">
-            <HelpCircle className="w-12 h-12 text-primary" />
+    <div dir={isRTL ? "rtl" : "ltr"} className="min-h-screen bg-gray-50 py-12 px-4">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 mb-4">
+            <HelpCircle className="w-7 h-7" />
           </div>
-          <h1 className="text-5xl font-bold text-gradient bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
-            How can we help?
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            {isRTL ? "الأسئلة الشائعة" : "Frequently Asked Questions"}
           </h1>
-          <p className="text-xl opacity-90 max-w-2xl mx-auto text-gray-700">
-            Quick answers to your questions about orders, shipping, returns and
-            more.
+          <p className="text-gray-600">
+            {isRTL ? "إجابات سريعة على أكثر الاستفسارات حول الطلب والتوصيل والاستبدال" : "Quick answers about ordering, delivery, and returns"}
           </p>
-
-          <div className="mt-8 max-w-md mx-auto relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              placeholder="🔍Search FAQs..."
-              className="input input-primary w-full pl-2 pr-4 py-3 "
-              value={searchQuery}
-              onChange={handleSearch}
-            />
-            {searchQuery && (
-              <button
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                onClick={() => setSearchQuery("")}
-              >
-                <X size={17} className="text-gray-400 cursor-pointer" />
-              </button>
-            )}
-          </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-16">
-          {faqCategories.map((category) => (
-            <button
-              key={category.name}
-              onClick={() => handleCategoryClick(category.name)}
-              className={`card bg-base-100 shadow-md hover:shadow-xl transition-all ${
-                activeCategory === category.name ? "ring-2 ring-primary" : ""
-              }`}
-            >
-              <div className="card-body items-center text-center p-4">
-                <div
-                  className={`p-3 rounded-full mb-2 ${
-                    activeCategory === category.name
-                      ? "bg-primary text-white"
-                      : "bg-primary/10 text-primary"
-                  }`}
-                >
-                  {category.icon}
+        <div className="space-y-3">
+          {items.map((item, idx) => (
+            <div key={idx} className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+              <button
+                type="button"
+                onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
+                className="w-full px-5 py-4 flex items-center justify-between gap-4 text-start font-semibold text-gray-900 hover:bg-gray-50"
+              >
+                <span>{item.q}</span>
+                <ChevronDown className={`w-5 h-5 shrink-0 text-emerald-600 transition-transform ${openIdx === idx ? "rotate-180" : ""}`} />
+              </button>
+              {openIdx === idx && (
+                <div className="px-5 pb-4 text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+                  {item.a}
                 </div>
-                <h2 className="card-title text-lg">{category.name}</h2>
-                <span className="text-sm opacity-70">
-                  {category.items.length} questions
-                </span>
-              </div>
-            </button>
+              )}
+            </div>
           ))}
         </div>
 
-        {searchQuery && (
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold mb-4">
-              Search results for "{searchQuery}" ({filteredQuestions.length})
-            </h2>
-            {filteredQuestions.length === 0 ? (
-              <div className="alert alert-info">
-                <div>
-                  <span>
-                    No results found. Try different keywords or browse our
-                    categories.
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {filteredQuestions.map((item, index) => (
-                  <div
-                    key={index}
-                    className="collapse collapse-plus bg-base-100 border border-base-200"
-                  >
-                    <input type="checkbox" className="peer" />
-                    <div className="collapse-title text-lg font-medium flex items-center">
-                      {item.icon}
-                      {item.question}
-                    </div>
-                    <div className="collapse-content">
-                      <div className="prose">
-                        <p>{item.answer}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Category Results */}
-        {!searchQuery && (
-          <div className="space-y-12">
-            {Object.entries(groupedQuestions).map(
-              ([categoryName, categoryData]) => (
-                <div key={categoryName} className="mb-12">
-                  <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-primary">
-                    {categoryData.icon}
-                    {categoryName}
-                  </h2>
-                  <div className="space-y-4">
-                    {categoryData.items.map((item, index) => (
-                      <div
-                        key={index}
-                        className="collapse collapse-plus bg-base-100 border border-base-200"
-                      >
-                        <input type="checkbox" className="peer" />
-                        <div className="collapse-title text-lg font-medium flex items-center">
-                          {item.icon}
-                          {item.question}
-                        </div>
-                        <div className="collapse-content">
-                          <div className="prose">
-                            <p>{item.answer}</p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )
-            )}
-          </div>
-        )}
-
-        <div className="card bg-gradient-to-r from-primary to-secondary text-primary-content mt-16">
-          <div className="card-body text-center">
-            <h2 className="card-title justify-center text-2xl">
-              Still have questions?
-            </h2>
-            <p>Our customer support team is ready to help you 24/7</p>
-            <div className="card-actions justify-center mt-4">
-              <Link href={"/contact"} className="btn btn-outline btn-accent">
-                Contact Support
-              </Link>
-              <button className="btn btn-accent">Live Chat</button>
-            </div>
+        <div className="mt-10 bg-white rounded-2xl border border-emerald-100 p-6 text-center shadow-sm">
+          <h2 className="text-lg font-bold text-gray-900 mb-2">
+            {isRTL ? "هل لديك سؤال آخر؟" : "Still have a question?"}
+          </h2>
+          <p className="text-gray-600 text-sm mb-4">
+            {isRTL ? "تواصل معنا مباشرة وسنرد عليك في أسرع وقت" : "Reach out to us directly and we will help you right away"}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href="https://wa.me/201012105407" target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white border-0 gap-2">
+              <MessageCircle className="w-4 h-4" />
+              {isRTL ? "واتساب: 01012105407" : "WhatsApp: +20 1012105407"}
+            </a>
+            <Link href="/contact" className="btn btn-sm btn-outline border-emerald-600 text-emerald-700 gap-2">
+              <Phone className="w-4 h-4" />
+              {isRTL ? "صفحة اتصل بنا" : "Contact Us"}
+            </Link>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
