@@ -281,9 +281,11 @@ export default function AdminStoreSettingsPage() {
                     : "bg-gray-100 text-gray-600 border border-gray-200"
                 }`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${form.logoUrl ? "bg-emerald-600" : "bg-gray-400"}`} />
-                  {form.logoUrl
-                    ? isRTL ? "شعار مخصص" : "Custom Logo"
-                    : isRTL ? "الوضع النصي" : "Text Fallback"}
+                  {!form.logoUrl
+                    ? isRTL ? "الوضع النصي" : "Text Fallback"
+                    : form.logoUrl === DEFAULT_STORE_SETTINGS.logoUrl
+                    ? isRTL ? "الشعار الافتراضي" : "Default Logo"
+                    : isRTL ? "شعار مخصص" : "Custom Logo"}
                 </span>
               </div>
 
@@ -338,7 +340,7 @@ export default function AdminStoreSettingsPage() {
                       />
                     </label>
 
-                    {form.logoUrl !== DEFAULT_STORE_SETTINGS.logoUrl && (
+                    {(form.logoUrl || "").trim() !== DEFAULT_STORE_SETTINGS.logoUrl && (
                       <button
                         type="button"
                         onClick={() => {
