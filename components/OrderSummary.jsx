@@ -7,6 +7,8 @@ import { motion } from 'framer-motion';
 import { Truck, BadgeCheck, Loader2, ShoppingCart, XCircle, Tag, Check, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCurrency } from './CurrencyContext';
+import { useStoreSettings } from './StoreSettingsContext';
+import { calculateShippingFee } from '../lib/storeSettingsShared';
 import { translateColor, getColorCss } from '../lib/colorLabels';
 
 export default function OrderSummary({
@@ -21,7 +23,8 @@ export default function OrderSummary({
   calculateFinalTotal
 }) {
   const { t, i18n } = useTranslation();
-  const { formatPrice, getProductPrice } = useCurrency();
+  const { formatPrice, getProductPrice, currentCurrency } = useCurrency();
+  const { settings } = useStoreSettings();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -35,6 +38,11 @@ export default function OrderSummary({
   ) : 0;
 
   const activeFinalTotal = Math.max(0, activeSubtotal - activeDiscount);
+  const rate = currentCurrency?.rate || 1;
+  const subtotalInBase = rate > 0 ? activeSubtotal / rate : activeSubtotal;
+  const shippingInBase = appliedCoupon?.freeShipping ? 0 : calculateShippingFee(subtotalInBase, settings);
+  const activeShipping = shippingInBase * rate;
+  const activeGrandTotal = activeFinalTotal + activeShipping;
 
   const LoadingSkeleton = () => (
     <div className="space-y-4">
@@ -209,7 +217,7 @@ export default function OrderSummary({
                   <span className="flex items-center gap-2">
                     <Truck className="w-5 h-5 text-success" />
                     <span className="text-success font-semibold">
-                      {appliedCoupon?.freeShipping ? t("free") : t("calculatedAtCheckout")}
+                      {activeShipping <= 0 ? (t("free") || (isRTL ? "مجاني" : "Free")) : formatPrice(activeShipping, null, "price", true)}
                     </span>
                   </span>
                 </div>
@@ -218,14 +226,7 @@ export default function OrderSummary({
 
                 <div className="flex justify-between items-center text-xl font-bold">
                   <span>{t("total")}</span>
-                  <span className={`text-primary ${appliedCoupon ? 'line-through text-gray-500' : ''}`}>
-                    {formatPrice(activeSubtotal, null, "price", true)}
-                  </span>
-                  {appliedCoupon && (
-                    <span className="text-green-600 text-lg font-bold">
-                      {formatPrice(activeFinalTotal, null, "price", true)}
-                    </span>
-                  )}
+                  <span className="text-primary font-bold">{formatPrice(activeGrandTotal, null, "price", true)}</span>
                 </div>
               </div>
             </>

@@ -11,6 +11,7 @@ import OrderSummary from "../../../components/OrderSummary";
 import { toast } from "react-toastify";
 import { Loader2, ShoppingBag, Banknote, CreditCard } from "lucide-react";
 import { useCart } from "../../../components/CartContext";
+import { useStoreSettings } from "../../../components/StoreSettingsContext";
 
 const stripePublishableKey =
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
@@ -23,6 +24,9 @@ export default function CheckoutPage() {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
   const { guestItems, guestLoaded } = useCart();
+  const { settings } = useStoreSettings();
+  const codEnabled = settings?.codEnabled !== false;
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
 
   const [clientSecret, setClientSecret] = useState("");
   const [cartItems, setCartItems] = useState([]);
@@ -32,10 +36,13 @@ export default function CheckoutPage() {
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponLoading, setCouponLoading] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState("cash_on_delivery");
+  const [paymentMethod, setPaymentMethod] = useState(codEnabled ? "cash_on_delivery" : "stripe");
+  useEffect(() => {
+    if (!codEnabled && paymentMethod === "cash_on_delivery") setPaymentMethod("stripe");
+  }, [codEnabled, paymentMethod]);
 
   useEffect(() => {
-    document.title = isRTL ? "سلعتى | إتمام الطلب" : "Sil3aty | Checkout";
+    document.title = isRTL ? `${storeName} | إتمام الطلب` : `${storeName} | Checkout`;
     try {
       const savedCoupon = sessionStorage.getItem("sil3aty_applied_coupon");
       if (savedCoupon) {
@@ -193,7 +200,7 @@ export default function CheckoutPage() {
         <div className="lg:col-span-7 bg-white p-5 sm:p-7 rounded-2xl shadow-sm border border-gray-100 space-y-6">
           {stripePromise && clientSecret && session && (
             <div className="grid grid-cols-2 gap-3">
-              <button
+              {codEnabled && (<button
                 type="button"
                 onClick={() => setPaymentMethod("cash_on_delivery")}
                 className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
@@ -204,7 +211,7 @@ export default function CheckoutPage() {
               >
                 <Banknote className="w-4 h-4" />
                 {isRTL ? "الدفع عند الاستلام" : "Cash on Delivery"}
-              </button>
+              </button>)}
               <button
                 type="button"
                 onClick={() => setPaymentMethod("stripe")}

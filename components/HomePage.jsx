@@ -116,7 +116,8 @@ function CountdownTimer({ endDate, format = "hours" }) {
 }
 
 function LimitedTimeOffersSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { formatPrice } = useCurrency();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
@@ -272,6 +273,7 @@ function LimitedTimeOffersSection() {
                   </span>
                 </div>
 
+                {product.discountEndDate && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 flex flex-col items-center justify-center">
                   <div className="text-xs text-red-600 font-semibold mb-1 text-center">
                     {t("timeLeft")}
@@ -281,6 +283,7 @@ function LimitedTimeOffersSection() {
                     format="hours"
                   />
                 </div>
+                )}
 
                 <Link
                   href={`/product/${product._id}`}
@@ -360,8 +363,8 @@ export default function HomePage() {
         </div>
 
         <div className="absolute top-1/4 -left-32 w-96 h-96 bg-gradient-to-r from-green-200 to-emerald-300 rounded-full mix-blend-multiply opacity-40 animate-float-slow"></div>
-        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-gradient-to-r from-teal-200 to-cyan-300 rounded-full mix-blend-multiply opacity-40 animate-float-slow delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-r from-lime-200 to-green-300 rounded-full mix-blend-multiply opacity-30 animate-pulse-slow"></div>
+        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-gradient-to-r from-emerald-200 to-emerald-300 rounded-full mix-blend-multiply opacity-40 animate-float-slow delay-2000"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-r from-emerald-100 to-emerald-200 rounded-full mix-blend-multiply opacity-30 animate-pulse-slow"></div>
 
         <div className="absolute inset-0">
           {dots.map((dot, i) => (

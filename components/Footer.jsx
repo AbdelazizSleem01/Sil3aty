@@ -21,10 +21,14 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
+import { useStoreSettings } from "./StoreSettingsContext";
 
 export default function Footer() {
   const pathname = usePathname();
   const { t, i18n } = useTranslation();
+  const { settings } = useStoreSettings();
+  const isArFooter = i18n.language === "ar";
+  const storeName = isArFooter ? settings.storeNameAr : settings.storeNameEn;
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -70,13 +74,19 @@ export default function Footer() {
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full blur opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <div className="relative bg-white rounded-full p-3 group-hover:scale-110 transition-transform duration-300">
-                    <Image
-                      src="/images/logo2.png"
-                      width={70}
-                      height={70}
-                      className="w-14 h-14"
-                      alt="Sil3aty Logo"
-                    />
+                    {settings.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  alt={storeName}
+                  width={130}
+                  height={44}
+                  className="h-10 w-auto object-contain"
+                />
+              ) : (
+                <span className="text-2xl font-extrabold text-emerald-600 tracking-tight">
+                  {storeName}
+                </span>
+              )}
                   </div>
                 </div>
               </Link>
@@ -235,10 +245,10 @@ export default function Footer() {
                   <Phone className="w-5 h-5 text-white" />
                 </div>
                 <Link
-                  href="tel:+201012105407"
+                  href={`tel:${(settings.phoneNumber || "+201012105407").replace(/\s+/g, "")}`}
                   className="text-gray-700 hover:text-gray-900 transition-colors duration-300 font-medium"
                 >
-                  +20 1012105407
+                  {settings.phoneNumber || "+20 1012105407"}
                 </Link>
               </div>
               <div className="group flex w-72 items-center gap-3 p-4 rounded-xl bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all duration-300 shadow-lg hover:shadow-xl">
@@ -339,7 +349,7 @@ export default function Footer() {
                     </Link>{" "}
                   </p>
                   <p className="text-sm ">
-                    © {new Date().getFullYear()} {"Sil3aty. "}
+                    © {new Date().getFullYear()} {`${storeName}. `}
                     {t("allRightsReserved")}
                   </p>
                 </div>

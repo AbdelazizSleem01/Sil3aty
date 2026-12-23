@@ -11,6 +11,8 @@ import Notification from "../../../../models/Notification";
 import mongoose from "mongoose";
 import User from "../../../../models/User";
 import { nanoid } from "nanoid";
+import { getStoreSettingsFresh } from "../../../../lib/storeSettings";
+import { calculateShippingFee } from "../../../../lib/storeSettingsShared";
 
 function calculateEstimatedDelivery() {
   const deliveryDate = new Date();
@@ -59,6 +61,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "بيانات الطلب غير صالحة" }, { status: 400 });
   }
 
+  const storeSettings = await getStoreSettingsFresh();
   const {
     shippingAddress,
     cartItems,
@@ -70,6 +73,15 @@ export async function POST(request) {
 
   const isAr = lang === "ar";
   const msg = (ar, en) => (isAr ? ar : en);
+
+  const normalizedPayment = String(paymentMethod || "cash_on_delivery").toLowerCase();
+  const isCOD = normalizedPayment === "cash_on_delivery" || normalizedPayment === "cod";
+  if (isCOD && storeSettings.codEnabled === false) {
+    return NextResponse.json(
+      { error: msg("الدفع عند الاستلام غير متاح حالياً", "Cash on delivery is currently disabled") },
+      { status: 400 }
+    );
+  }
 
   // Idempotency guard against double-clicking confirm
   const cleanIdemKey =
@@ -277,7 +289,9 @@ export async function POST(request) {
         }
       }
 
-      const finalTotal = Math.max(0, Math.round((subTotal - discountAmount) * 100) / 100);
+      const shippingInBase = coupon?.freeShipping ? 0 : calculateShippingFee(subTotal * 50, storeSettings);
+      const shippingCost = Math.round((shippingInBase / 50) * 100) / 100;
+      const finalTotal = Math.max(0, Math.round((subTotal - discountAmount + shippingCost) * 100) / 100);
 
       for (const item of normalizedItems) {
         const updated = await Product.findOneAndUpdate(
@@ -303,7 +317,10 @@ export async function POST(request) {
         ...(cleanIdemKey ? { idempotencyKey: cleanIdemKey } : {}),
         orderItems: verifiedOrderItems,
         subTotal,
+        shippingCost,
+        currency: storeSettings.baseCurrency || "EGP",
         totalPrice: finalTotal,
+        finalTotal,
         discountAmount,
         discountCode,
         coupon: couponId,

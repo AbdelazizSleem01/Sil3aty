@@ -7,7 +7,7 @@ import CompareBar from './CompareBar';
 import LanguageSync from './LanguageSync';
 import I18nProvider from './I18nProvider';
 import { CurrencyProvider } from './CurrencyContext';
-
+import { StoreSettingsProvider } from './StoreSettingsContext';
 import { SWRConfig } from 'swr';
 
 const defaultFetcher = async (url) => {
@@ -21,28 +21,30 @@ const defaultFetcher = async (url) => {
   return res.json();
 };
 
-export default function Providers({ children, session, initialLang = "en" }) {
+export default function Providers({ children, session, initialLang = "ar", initialSettings }) {
   return (
     <SessionProvider session={session} refetchOnWindowFocus={false}>
-      <I18nProvider initialLang={initialLang}>
-        <CurrencyProvider>
-          <SWRConfig value={{ 
-            fetcher: defaultFetcher,
-            revalidateOnFocus: false,
-            dedupingInterval: 5000,
-          }}>
-            <CartProvider>
-              <WishlistProvider>
-                <CompareProvider>
-                  <LanguageSync />
-                  {children}
-                  <CompareBar />
-                </CompareProvider>
-              </WishlistProvider>
-            </CartProvider>
-          </SWRConfig>
-        </CurrencyProvider>
-      </I18nProvider>
+      <StoreSettingsProvider initialSettings={initialSettings}>
+        <I18nProvider initialLang={initialLang}>
+          <CurrencyProvider>
+            <SWRConfig value={{
+              fetcher: defaultFetcher,
+              revalidateOnFocus: false,
+              dedupingInterval: 5000,
+            }}>
+              <CartProvider>
+                <WishlistProvider>
+                  <CompareProvider>
+                    <LanguageSync />
+                    {children}
+                    <CompareBar />
+                  </CompareProvider>
+                </WishlistProvider>
+              </CartProvider>
+            </SWRConfig>
+          </CurrencyProvider>
+        </I18nProvider>
+      </StoreSettingsProvider>
     </SessionProvider>
   );
 }

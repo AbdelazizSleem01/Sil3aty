@@ -18,6 +18,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useCurrency } from "./CurrencyContext";
+import { useStoreSettings } from "./StoreSettingsContext";
+import { calculateShippingFee } from "../lib/storeSettingsShared";
 import { useCart } from "./CartContext";
 
 const EGYPT_GOVERNORATES = [
@@ -73,7 +75,10 @@ export default function CheckoutForm({
   const { data: session } = useSession();
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
-  const { formatPrice, getProductPrice } = useCurrency();
+  const { formatPrice, getProductPrice, toBaseAmount } = useCurrency();
+  const { settings } = useStoreSettings();
+  const whatsappDigits = settings.whatsappNumber || WHATSAPP_NUMBER;
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
   const { clearGuestCart, updateCartCount } = useCart();
 
   const [loading, setLoading] = useState(false);
@@ -186,7 +191,7 @@ export default function CheckoutForm({
           shippingAddress.note ? `ملاحظات: ${shippingAddress.note}` : "",
         ]
       : [
-          "Hello, I'd like to place an order from Sil3aty:",
+          `Hello, I'd like to place an order from ${storeName}:`,
           "",
           "Items:",
           itemsLines,
@@ -200,7 +205,7 @@ export default function CheckoutForm({
           shippingAddress.note ? `Note: ${shippingAddress.note}` : "",
         ];
 
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
+    return `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
   };
 
   const handleSubmit = async (e) => {

@@ -26,9 +26,11 @@ import {
   ChevronRight,
   LogOut,
   Globe,
-  Home
+  Home,
+  Settings
 } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { useStoreSettings } from "../../../components/StoreSettingsContext";
 
 export default function AdminLayout({ children }) {
   const { data: session, status } = useSession();
@@ -36,6 +38,8 @@ export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
+  const { settings } = useStoreSettings();
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
 
   const { data: profileData } = useSWR(session?.user ? "/api/profile" : null);
   const user = {
@@ -85,6 +89,7 @@ export default function AdminLayout({ children }) {
         { title: t("sidebar.products"), href: "/admin/products", icon: Package },
         { title: t("sidebar.categories"), href: "/admin/categories", icon: Tags },
         { title: t("sidebar.brands"), href: "/admin/brands", icon: Factory },
+        { title: isRTL ? "إعدادات المتجر" : "Store Settings", href: "/admin/settings", icon: Settings },
       ]
     },
     {
@@ -167,13 +172,19 @@ export default function AdminLayout({ children }) {
       <div className="h-16 flex items-center justify-center px-4 border-b border-base-300">
         {!collapsedState ? (
           <Link href="/admin/dashboard" className="flex items-center gap-2.5 font-bold text-lg text-primary w-full">
-            <Image src="/images/logo2.png" width={36} height={36} className="w-9 h-9 object-contain" alt="Sil3aty Logo" />
-            <span>{t("name") || "Sil3aty"}</span>
+            {settings.logoUrl && (
+              <Image src={settings.logoUrl} width={36} height={36} className="w-9 h-9 object-contain" alt={storeName} />
+            )}
+            <span className="truncate">{storeName}</span>
             <span className="badge badge-xs badge-secondary font-mono">ADMIN</span>
           </Link>
         ) : (
           <Link href="/admin/dashboard" className="flex items-center justify-center w-full">
-            <Image src="/images/logo2.png" width={40} height={40} className="w-10 h-10 object-contain" alt="Sil3aty Logo" />
+            {settings.logoUrl ? (
+              <Image src={settings.logoUrl} width={40} height={40} className="w-10 h-10 object-contain" alt={storeName} />
+            ) : (
+              <span className="font-extrabold text-primary text-base">{storeName.slice(0, 2)}</span>
+            )}
           </Link>
         )}
       </div>

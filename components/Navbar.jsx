@@ -4,6 +4,8 @@ import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { useStoreSettings } from "./StoreSettingsContext";
+import { useCurrency } from "./CurrencyContext";
 import axios from "axios";
 import "../i18n";
 import Image from "next/image";
@@ -45,6 +47,9 @@ export default function Navbar() {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const isRTL = i18n.language === "ar";
+  const { settings } = useStoreSettings();
+  const { currency, changeCurrency } = useCurrency();
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
 
   const { data: categoriesData, isLoading: categoriesLoading } = useSWR("/api/category");
   const { data: profileData } = useSWR(session?.user ? "/api/profile" : null);
@@ -110,22 +115,26 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-full">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-1 group">
-              <Image
-                src="/images/logo2.png"
-                width={isScrolled ? 48 : 52}
-                height={isScrolled ? 48 : 52}
-                className={`transition-all duration-300 group-hover:scale-105 ${
-                  isScrolled ? "w-12 h-12" : "w-12 h-12"
-                }`}
-                alt="Sil3aty"
-                priority
-              />
-              {!isScrolled && (
+              {settings.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  width={120}
+                  height={40}
+                  priority
+                  alt={storeName}
+                  className="h-9 sm:h-10 w-auto object-contain"
+                />
+              ) : (
+                <span className="text-xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight">
+                  {storeName}
+                </span>
+              )}
+              {settings.logoUrl && !isScrolled && (
                 <span
                   className="hidden sm:block text-lg font-bold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent"
                   suppressHydrationWarning={true}
                 >
-                  {t("name")}
+                  {storeName}
                 </span>
               )}
             </Link>

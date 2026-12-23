@@ -10,6 +10,8 @@ import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import { Trash2, ShoppingBag, Tag, Check, X, Loader2, AlertTriangle } from "lucide-react";
 import { useCurrency } from "../../../components/CurrencyContext";
+import { useStoreSettings } from "../../../components/StoreSettingsContext";
+import { calculateShippingFee } from "../../../lib/storeSettingsShared";
 import { useCart } from "../../../components/CartContext";
 import { translateColor } from "../../../lib/colorLabels";
 
@@ -18,7 +20,9 @@ export default function CartPage() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
-  const { formatPrice, getProductPrice } = useCurrency();
+  const { formatPrice, getProductPrice, currentCurrency } = useCurrency();
+  const { settings } = useStoreSettings();
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
   const {
     guestItems,
     guestLoaded,
@@ -35,7 +39,7 @@ export default function CartPage() {
   const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
-    document.title = isRTL ? "سلعتى | سلة التسوق" : "Sil3aty | Shopping Cart";
+    document.title = isRTL ? `${storeName} | سلة التسوق` : `${storeName} | Shopping Cart`;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
@@ -157,6 +161,11 @@ export default function CartPage() {
     ? (appliedCoupon.discountAmount / (baseTotal || 1)) * displaySubtotal
     : 0;
   const displayFinalTotal = Math.max(0, displaySubtotal - displayDiscount);
+  const rate = currentCurrency?.rate || 1;
+  const subtotalInBase = rate > 0 ? displaySubtotal / rate : displaySubtotal;
+  const shippingInBase = appliedCoupon?.freeShipping ? 0 : calculateShippingFee(subtotalInBase, settings);
+  const displayShipping = shippingInBase * rate;
+  const displayGrandTotal = displayFinalTotal + displayShipping;
 
   const applyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -442,10 +451,23 @@ export default function CartPage() {
                 </span>
               </div>
             )}
+            <div className="flex justify-between text-gray-600">
+              <span>{t("shipping") || (isRTL ? "الشحن" : "Shipping")}</span>
+              <span className="font-semibold text-gray-900">
+                {displayShipping <= 0 ? (t("free") || (isRTL ? "مجاني" : "Free")) : formatPrice(displayShipping, null, "price", true)}
+              </span>
+            </div>
+            {settings.shippingFee > 0 && settings.freeShippingThreshold > 0 && displayShipping > 0 && (
+              <p className="text-xs text-emerald-700 bg-emerald-50 rounded-lg px-2.5 py-1.5">
+                {isRTL
+                  ? `شحن مجاني للطلبات فوق ${formatPrice(settings.freeShippingThreshold * rate, null, "price", true)}`
+                  : `Free shipping on orders above ${formatPrice(settings.freeShippingThreshold * rate, null, "price", true)}`}
+              </p>
+            )}
             <div className="flex justify-between text-base font-bold text-gray-900 border-t border-gray-100 pt-3">
               <span>{t("total") || (isRTL ? "الإجمالي" : "Total")}</span>
               <span className="text-primary">
-                {formatPrice(displayFinalTotal, null, "price", true)}
+                {formatPrice(displayGrandTotal, null, "price", true)}
               </span>
             </div>
           </div>

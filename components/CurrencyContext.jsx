@@ -1,149 +1,98 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
+import { useStoreSettings } from "./StoreSettingsContext";
+import { CURRENCY_MAP } from "../lib/storeSettingsShared";
 
 const CurrencyContext = createContext();
 
-const CURRENCIES = {
-  USD: { code: "USD", symbolEn: "$", symbolAr: "$", rate: 1 },
-  EGP: { code: "EGP", symbolEn: "EGP", symbolAr: "ج.م", rate: 50.0 },
-  SAR: { code: "SAR", symbolEn: "SAR", symbolAr: "ر.س", rate: 3.75 },
-  AED: { code: "AED", symbolEn: "AED", symbolAr: "د.إ", rate: 3.67 },
-};
+// Internal storage unit conversion: existing products store base USD-equivalent = baseAmount / 50
+const INTERNAL_BASE_MULTIPLIER = 50;
 
 export function CurrencyProvider({ children }) {
-  const [currency, setCurrency] = useState("EGP");
+  const { settings } = useStoreSettings();
+  const baseCurrency = CURRENCY_MAP[settings?.baseCurrency] ? settings.baseCurrency : "EGP";
   const { i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
 
-  useEffect(() => {
-    // Always auto-detect country and currency on first load to bypass any cached stale values
-    const autoDetectCurrency = async () => {
-      let detectedCode = "EGP";
-
-      // Step 1: Detect via Browser Locale (Instant)
-      try {
-        const locale = navigator.language || (navigator.languages && navigator.languages[0]) || "";
-        if (locale) {
-          const upperLocale = locale.toUpperCase();
-          if (upperLocale.includes("-EG") || upperLocale.includes("_EG") || upperLocale === "EG") {
-            detectedCode = "EGP";
-          } else if (upperLocale.includes("-SA") || upperLocale.includes("_SA") || upperLocale === "SA") {
-            detectedCode = "SAR";
-          } else if (upperLocale.includes("-AE") || upperLocale.includes("_AE") || upperLocale === "AE") {
-            detectedCode = "AED";
-          }
+  const toBaseAmount = (storedUnitAmount, product = null, isDiscount = false) => {
+    if (product) {
+      if (baseCurrency === "EGP") {
+        const egpField = isDiscount ? "discountPriceEGP" : "priceEGP";
+        if (typeof product[egpField] === "number" && product[egpField] > 0) {
+          return product[egpField];
         }
-      } catch (err) {}
-
-      // Step 2: Detect via Timezone (Instant fallback)
-      if (!detectedCode) {
-        try {
-          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          if (tz) {
-            if (tz.includes("Cairo")) {
-              detectedCode = "EGP";
-            } else if (tz.includes("Riyadh") || tz.includes("Asia/Kuwait") || tz.includes("Asia/Qatar")) {
-              detectedCode = "SAR";
-            } else if (tz.includes("Dubai") || tz.includes("Abu_Dhabi")) {
-              detectedCode = "AED";
-            }
-          }
-        } catch (err) {}
       }
-
-      // Set currency instantly
-      setCurrency(detectedCode);
-
-      // Step 3: Detect via GeoIP (Highly precise, asynchronous)
-      try {
-        const res = await fetch("https://ipapi.co/json/");
-        if (res.ok) {
-          const data = await res.json();
-          const country = data.country_code; // e.g. "EG", "SA", "AE"
-          if (country === "EG") {
-            setCurrency("EGP");
-          } else if (country === "SA") {
-            setCurrency("SAR");
-          } else if (country === "AE") {
-            setCurrency("AED");
-          } else {
-            setCurrency("EGP");
-          }
-        }
-      } catch (err) {
-        // Keep whatever locale/timezone detected
-      }
-    };
-
-    autoDetectCurrency();
-  }, []);
-
-  const changeCurrency = (code) => {
-    if (CURRENCIES[code]) {
-      setCurrency(code);
-      localStorage.setItem("selectedCurrency", code);
+      const rawVal = isDiscount
+        ? typeof product.discountPrice === "number" && product.discountPrice > 0
+          ? product.discountPrice
+          : product.price
+        : product.price;
+      return (Number(rawVal) || 0) * INTERNAL_BASE_MULTIPLIER;
     }
+    return (Number(storedUnitAmount) || 0) * INTERNAL_BASE_MULTIPLIER;
   };
 
   const getProductPrice = (product, isDiscount = false) => {
     if (!product) return 0;
-    if (currency === "USD") {
-      const discountVal = typeof product.discountPrice === "number" ? product.discountPrice : product.price;
-      return isDiscount ? discountVal : product.price;
-    }
-    const field = isDiscount ? `discountPrice${currency}` : `price${currency}`;
-    if (typeof product[field] === "number" && product[field] > 0) {
-      return product[field];
-    }
-    // Fallback to rate conversion
-    const discountVal = typeof product.discountPrice === "number" ? product.discountPrice : product.price;
-    const baseVal = isDiscount ? discountVal : product.price;
-    const current = CURRENCIES[currency];
-    return baseVal * current.rate;
+    return toBaseAmount(0, product, isDiscount);
   };
 
-  const formatPrice = (usdAmount, product = null, type = "price", isPreConverted = false) => {
-    const current = CURRENCIES[currency];
-    const symbol = isRTL ? current.symbolAr : current.symbolEn;
-    
-    let finalAmount = Number(usdAmount) || 0;
+  const formatAmountInCurrency = (amount, code = baseCurrency) => {
+    const meta = CURRENCY_MAP[code] || CURRENCY_MAP[baseCurrency];
+    const symbol = isRTL ? meta.symbolAr : meta.symbolEn;
+    const num = Number(amount) || 0;
+    if (["$", "€", "£"].includes(symbol)) {
+      return `${symbol}${num.toFixed(2)}`;
+    }
+    return isRTL ? `${num.toFixed(2)} ${symbol}` : `${symbol} ${num.toFixed(2)}`;
+  };
 
-    if (!isPreConverted) {
-      if (product && currency !== "USD") {
-        if (type === "price") {
-          finalAmount = getProductPrice(product, false);
-        } else if (type === "discount") {
-          finalAmount = getProductPrice(product, true);
-        } else if (type === "diff") {
-          const pr = getProductPrice(product, false);
-          const dp = getProductPrice(product, true);
-          finalAmount = Math.max(0, pr - dp);
-        } else {
-          finalAmount = finalAmount * current.rate;
-        }
+  const formatPrice = (
+    storedUnitAmount,
+    product = null,
+    type = "price",
+    isPreConverted = false,
+    overrideCurrency = null
+  ) => {
+    const targetCode = overrideCurrency && CURRENCY_MAP[overrideCurrency] ? overrideCurrency : baseCurrency;
+    if (isPreConverted) {
+      return formatAmountInCurrency(storedUnitAmount, targetCode);
+    }
+
+    let baseAmount = 0;
+    if (product) {
+      if (type === "price") {
+        baseAmount = toBaseAmount(0, product, false);
+      } else if (type === "discount") {
+        baseAmount = toBaseAmount(0, product, true);
+      } else if (type === "diff") {
+        baseAmount = Math.max(0, toBaseAmount(0, product, false) - toBaseAmount(0, product, true));
       } else {
-        if (currency !== "USD") {
-          finalAmount = finalAmount * current.rate;
-        }
+        baseAmount = toBaseAmount(storedUnitAmount);
       }
+    } else {
+      baseAmount = toBaseAmount(storedUnitAmount);
     }
 
-    if (currency === "USD") {
-      return `${symbol}${finalAmount.toFixed(2)}`;
-    }
-    return isRTL ? `${finalAmount.toFixed(2)} ${symbol}` : `${symbol} ${finalAmount.toFixed(2)}`;
+    return formatAmountInCurrency(baseAmount, targetCode);
   };
+
+  const currentCurrency = { ...(CURRENCY_MAP[baseCurrency] || CURRENCY_MAP.EGP), rate: 1 };
 
   return (
     <CurrencyContext.Provider
       value={{
-        currency,
-        currencies: Object.values(CURRENCIES),
-        changeCurrency,
-        getProductPrice,
+        currency: baseCurrency,
+        baseCurrency,
+        changeCurrency: () => {},
         formatPrice,
+        formatAmountInCurrency,
+        getProductPrice,
+        toBaseAmount,
+        currencies: CURRENCY_MAP,
+        currentCurrency,
       }}
     >
       {children}

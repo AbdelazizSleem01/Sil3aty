@@ -305,7 +305,7 @@ const OrderDetails = () => {
               <div className="flex justify-between">
                 <span className="text-gray-600">{currentT.subtotal}</span>
                 <span className="font-semibold">
-                  {formatPrice(order.subTotal || order.totalPrice || 0)}
+                  {formatPrice(order.subTotal || order.totalPrice || 0, null, "price", false, order.currency)}
                 </span>
               </div>
 
@@ -319,7 +319,7 @@ const OrderDetails = () => {
               {order.shippingCost > 0 && (
                 <div className="flex justify-between">
                   <span className="text-gray-600">{currentT.shipping}</span>
-                  <span className="font-semibold">{formatPrice(order.shippingCost || 0)}</span>
+                  <span className="font-semibold">{formatPrice(order.shippingCost || 0, null, "price", false, order.currency)}</span>
                 </div>
               )}
 

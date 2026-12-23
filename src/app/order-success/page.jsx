@@ -17,7 +17,7 @@ function OrderSuccessContent() {
   const [summary, setSummary] = useState(null);
 
   useEffect(() => {
-    document.title = isRTL ? "سلعتى | تم تأكيد الطلب" : "Sil3aty | Order Confirmed";
+    document.title = isRTL ? `${storeName} | تم تأكيد الطلب` : `${storeName} | Order Confirmed`;
     try {
       const raw = sessionStorage.getItem("sil3aty_last_order");
       if (raw) {
@@ -45,14 +45,14 @@ function OrderSuccessContent() {
           "طريقة الدفع: الدفع عند الاستلام",
         ]
       : [
-          "Hello, I just placed an order on Sil3aty",
+          `Hello, I just placed an order on ${storeName}`,
           orderNumber ? `Order Number: ${orderNumber}` : "",
           itemsText ? `\nItems:\n${itemsText}` : "",
           summary?.displayTotal ? `\nTotal: ${summary.displayTotal}` : "",
           "Payment Method: Cash on Delivery",
         ];
 
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
+    return `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
   };
 
   return (

@@ -21,6 +21,8 @@ const orderSchema = new mongoose.Schema(
     discountAmount: { type: Number, default: 0 },
     discountCode: { type: String },
     coupon: { type: mongoose.Schema.Types.ObjectId, ref: "Coupon" },
+    shippingCost: { type: Number, default: 0 },
+    currency: { type: String, default: "EGP" },
     finalTotal: { type: Number, default: 0 },
     paymentResult: {
       id: { type: String },
@@ -62,5 +64,5 @@ orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1, _id: -1 });
 
-if (mongoose.models.Order && (mongoose.models.Order.schema.path("user")?.isRequired || !mongoose.models.Order.schema.path("stockRestored"))) { delete mongoose.models.Order; }
+if (mongoose.models.Order && (mongoose.models.Order.schema.path("user")?.isRequired || !mongoose.models.Order.schema.path("stockRestored") || !mongoose.models.Order.schema.path("currency"))) { delete mongoose.models.Order; }
 export default mongoose.models.Order || mongoose.model("Order", orderSchema);

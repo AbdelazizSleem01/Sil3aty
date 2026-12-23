@@ -627,7 +627,7 @@ export default function AdminOrdersPage() {
     }
 
     doc.text("Shipping:", 5, yPos);
-    doc.text(`${formatPrice(order.shippingCost || 0)}`, 75, yPos, { align: "right" });
+    doc.text(`${formatPrice(order.shippingCost || 0, null, "price", false, order.currency)}`, 75, yPos, { align: "right" });
     yPos += 4.5;
 
     // Final Total Box
@@ -969,7 +969,7 @@ export default function AdminOrdersPage() {
               }
               <div class="summary-row">
                 <span>${isAr ? "مصاريف الشحن" : "Shipping"}:</span>
-                <span>${formatPrice(order.shippingCost || 0)}</span>
+                <span>${formatPrice(order.shippingCost || 0, null, "price", false, order.currency)}</span>
               </div>
               <div class="summary-row total">
                 <span>${isAr ? "الإجمالي النهائي" : "Total"}:</span>
@@ -1549,7 +1549,7 @@ export default function AdminOrdersPage() {
                             <div className="flex justify-between">
                               <span>{t("adminOrders.originalPrice")}</span>
                               <span className="font-semibold text-gray-800">
-                                {formatPrice(order.subTotal || order.totalPrice || 0)}
+                                {formatPrice(order.subTotal || order.totalPrice || 0, null, "price", false, order.currency)}
                               </span>
                             </div>
                             {order.discountAmount > 0 && (
@@ -1561,7 +1561,7 @@ export default function AdminOrdersPage() {
                             {order.shippingCost > 0 && (
                               <div className="flex justify-between">
                                 <span>{t("adminOrders.shippingCost")}</span>
-                                <span className="font-semibold text-gray-800">{formatPrice(order.shippingCost || 0)}</span>
+                                <span className="font-semibold text-gray-800">{formatPrice(order.shippingCost || 0, null, "price", false, order.currency)}</span>
                               </div>
                             )}
                             <div className="border-t border-base-200 pt-3 mt-1 flex justify-between items-center text-base font-black text-primary">
