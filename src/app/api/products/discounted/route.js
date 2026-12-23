@@ -13,6 +13,7 @@ export async function GET(request) {
 
     const discountedProducts = await Product.find({
       isOnSale: true,
+      countInStock: { $gt: 0 },
       discountPrice: { $exists: true, $gt: 0 },
       $or: [
         { discountStartDate: { $lte: now }, discountEndDate: { $gte: now } },

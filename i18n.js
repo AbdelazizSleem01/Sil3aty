@@ -768,7 +768,7 @@ i18n.use(initReactI18next).init({
           "Subscribe to our newsletter for the latest updates and exclusive offers",
         subscribe: "Subscribe",
         ourLocation: "Cairo, Egypt",
-        support247: "24/7 Support",
+        support247: "WhatsApp Support",
         madeWithLoveBy: "Made by",
         allRightsReserved: "All rights reserved.",
 
@@ -2141,7 +2141,7 @@ i18n.use(initReactI18next).init({
           "اشترك في نشرتنا الإخبارية للحصول على أحدث التحديثات والعروض الحصرية",
         subscribe: "اشترك",
         ourLocation: "القاهرة، مصر",
-        support247: "دعم على مدار 24/7",
+        support247: "دعم عبر واتساب",
         madeWithLoveBy: "تم التطوير بواسطة",
         allRightsReserved: "جميع الحقوق محفوظة.",
 

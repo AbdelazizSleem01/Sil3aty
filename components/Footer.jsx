@@ -348,10 +348,7 @@ export default function Footer() {
                       Abdelaziz Sleem
                     </Link>{" "}
                   </p>
-                  <p className="text-sm ">
-                    © {new Date().getFullYear()} {`${storeName}. `}
-                    {t("allRightsReserved")}
-                  </p>
+                  <p className="text-sm">{`© ${new Date().getFullYear()} ${storeName} — ${t("allRightsReserved")}`}</p>
                 </div>
               </div>
               <div className="flex gap-8">

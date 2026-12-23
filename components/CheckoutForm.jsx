@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useCurrency } from "./CurrencyContext";
 import { useStoreSettings } from "./StoreSettingsContext";
+import { translateColor } from "../lib/colorLabels";
 import { calculateShippingFee } from "../lib/storeSettingsShared";
 import { useCart } from "./CartContext";
 
@@ -163,7 +164,7 @@ export default function CheckoutForm({
   const buildWhatsAppUrl = () => {
     const itemsLines = (cartItems || [])
       .map((item, idx) => {
-        const variant = [item.size, item.color].filter(Boolean).join(" / ");
+        const variant = [item.size, translateColor(item.color, isRTL)].filter(Boolean).join(" / ");
         const linePrice = formatPrice(
           getProductPrice(item.product, true) * item.quantity,
           null,

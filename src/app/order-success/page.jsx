@@ -31,7 +31,7 @@ function OrderSuccessContent() {
   const buildWhatsAppUrl = () => {
     const itemsText = (summary?.items || [])
       .map((item, idx) => {
-        const variant = [item.size, item.color].filter(Boolean).join(" / ");
+        const variant = [item.size, translateColor(item.color, isRTL)].filter(Boolean).join(" / ");
         return `${idx + 1}. ${item.name}${variant ? ` (${variant})` : ""} × ${item.qty} — ${item.displayPrice}`;
       })
       .join("\n");
@@ -90,7 +90,7 @@ function OrderSuccessContent() {
                   <div className="min-w-0">
                     <p className="font-medium text-gray-800 truncate">{item.name}</p>
                     <p className="text-xs text-gray-500">
-                      {[item.size, item.color].filter(Boolean).join(" / ")} × {item.qty}
+                      {[item.size, translateColor(item.color, isRTL)].filter(Boolean).join(" / ")} × {item.qty}
                     </p>
                   </div>
                   <span className="font-semibold text-gray-900 shrink-0">{item.displayPrice}</span>

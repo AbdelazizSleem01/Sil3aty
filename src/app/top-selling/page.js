@@ -32,6 +32,7 @@ export default function TopSellingProductsPage() {
 
   const topSellingProducts = topSellingProductsData || [];
   const loading = !topSellingProductsData && !productsError;
+  if (!loading && topSellingProducts.length === 0) return null;
 
   const handleAddToCart = async (productId) => {
     const result = await addToCart({ productId, quantity: 1 });
