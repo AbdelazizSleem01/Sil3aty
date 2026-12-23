@@ -21,7 +21,8 @@ export default function CartPage() {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
   const { formatPrice, getProductPrice, currentCurrency } = useCurrency();
-  const { settings } = useStoreSettings();
+  const { settings, refreshSettings } = useStoreSettings();
+  useEffect(() => { refreshSettings(); }, [refreshSettings]);
   const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
   const {
     guestItems,

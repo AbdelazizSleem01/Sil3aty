@@ -24,7 +24,8 @@ export default function CheckoutPage() {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
   const { guestItems, guestLoaded } = useCart();
-  const { settings } = useStoreSettings();
+  const { settings, refreshSettings } = useStoreSettings();
+  useEffect(() => { refreshSettings(); }, [refreshSettings]);
   const codEnabled = settings?.codEnabled !== false;
   const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
 
@@ -227,12 +228,33 @@ export default function CheckoutPage() {
             </div>
           )}
 
-          {paymentMethod === "stripe" && stripePromise && clientSecret ? (
+          {paymentMethod === "stripe" && stripePromise && clientSecret && session ? (
             <Elements stripe={stripePromise} options={{ clientSecret }}>
               {formElement}
             </Elements>
-          ) : (
+          ) : codEnabled ? (
             formElement
+          ) : (
+            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-6 text-center space-y-4">
+              <p className="text-base font-bold text-amber-900">
+                {isRTL
+                  ? "الدفع عند الاستلام غير متاح حالياً"
+                  : "Cash on Delivery is currently unavailable"}
+              </p>
+              <p className="text-sm text-amber-800">
+                {isRTL
+                  ? "لا توجد طريقة دفع إلكترونية مفعّلة لهذا الطلب حالياً. يمكنك التواصل معنا مباشرة عبر واتساب لإتمام طلبك."
+                  : "No online payment method is currently available for this checkout. Please contact us via WhatsApp to complete your order."}
+              </p>
+              <a
+                href={`https://wa.me/${settings?.whatsappNumber || "201012105407"}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn bg-emerald-600 hover:bg-emerald-700 text-white border-0 rounded-xl"
+              >
+                {isRTL ? "تواصل عبر واتساب لإتمام الطلب" : "Order via WhatsApp"}
+              </a>
+            </div>
           )}
         </div>
 

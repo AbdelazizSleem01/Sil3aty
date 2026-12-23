@@ -111,10 +111,10 @@ export default function Navbar() {
             : "bg-white/90 backdrop-blur-sm shadow-md h-[4.5rem] py-3"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6">
           <div className="flex items-center justify-between h-full">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-1 group">
+            <Link href="/" className="flex items-center gap-1.5 group shrink-0">
               {settings.logoUrl ? (
                 <Image
                   src={settings.logoUrl}
@@ -140,7 +140,7 @@ export default function Navbar() {
             </Link>
 
             {/* Search - Desktop */}
-            <div className="hidden lg:flex flex-1 max-w-md mx-4">
+            <div className="hidden lg:flex flex-1 max-w-[240px] xl:max-w-[300px] mx-3">
               <button
                 onClick={() => setIsSearchModalOpen(true)}
                 className="w-full flex items-center justify-between px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-sm text-gray-600 transition-all group"
@@ -153,7 +153,7 @@ export default function Navbar() {
               </button>
             </div>
 
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden md:flex items-center gap-1 shrink-0">
               <NavLink href="/" icon={<FiHome size={16} />}>
                 {t("home")}
               </NavLink>
@@ -174,7 +174,7 @@ export default function Navbar() {
               >
                 <label
                   tabIndex={0}
-                  className="flex items-center gap-1 px-2 py-1.5 text-sm font-medium text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-1.5 text-sm font-medium text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <FiGrid size={16} />
                   <span className="hidden md:inline">{t("categories")}</span>
@@ -236,6 +236,16 @@ export default function Navbar() {
                   العربية
                 </button>
               </div>
+              <select
+                aria-label={isRTL ? "العملة" : "Currency"}
+                value={currency}
+                onChange={(e) => changeCurrency(e.target.value)}
+                className="w-[62px] shrink-0 h-8 px-1.5 text-xs font-semibold rounded-lg border border-gray-200 bg-gray-50 hover:bg-white text-gray-700 cursor-pointer focus:outline-none focus:border-emerald-500"
+              >
+                <option value="EGP">{isRTL ? "ج.م" : "EGP"}</option>
+                <option value="SAR">{isRTL ? "ر.س" : "SAR"}</option>
+                <option value="AED">{isRTL ? "د.إ" : "AED"}</option>
+              </select>
 
               <div className="h-6 w-px bg-gray-300 mx-1"></div>
 
@@ -337,7 +347,7 @@ function NavLink({ href, icon, children }) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-1 px-2 py-1.5 text-sm font-medium text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all"
+      className="flex items-center gap-1 px-2 py-1.5 text-sm font-medium text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all whitespace-nowrap shrink-0"
     >
       {icon}
       <span className="hidden md:inline">{children}</span>
@@ -642,13 +652,13 @@ function UserAuth({ user, session, isRTL, t }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-1.5 focus:outline-none group p-1 rounded-full hover:bg-emerald-50/60 transition-all duration-300"
       >
-        <div className="relative">
+        <div className="relative w-9 h-9 shrink-0">
           {user.profilePicture ? (
             <Image
               src={user.profilePicture}

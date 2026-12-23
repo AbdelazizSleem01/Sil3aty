@@ -9,6 +9,7 @@ import {
 const StoreSettingsContext = createContext({
   settings: DEFAULT_STORE_SETTINGS,
   updateSettings: () => {},
+  refreshSettings: async () => {},
 });
 
 function applyBrandVariablesToDom(hex) {
@@ -38,8 +39,21 @@ export function StoreSettingsProvider({ children, initialSettings }) {
     }
   }, []);
 
+  const refreshSettings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/settings", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.settings) {
+          setSettings(data.settings);
+          if (data.settings.primaryColor) applyBrandVariablesToDom(data.settings.primaryColor);
+        }
+      }
+    } catch {}
+  }, []);
+
   return (
-    <StoreSettingsContext.Provider value={{ settings, updateSettings }}>
+    <StoreSettingsContext.Provider value={{ settings, updateSettings, refreshSettings }}>
       {children}
     </StoreSettingsContext.Provider>
   );

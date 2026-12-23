@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getStoreSettings } from "../../../../lib/storeSettings";
+import { getStoreSettingsFresh } from "../../../../lib/storeSettings";
 
 export async function GET() {
   try {
-    const settings = await getStoreSettings();
+    const settings = await getStoreSettingsFresh();
     return NextResponse.json(
       { settings },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
     );
   } catch (error) {
     return NextResponse.json({ error: "Failed to load settings" }, { status: 500 });

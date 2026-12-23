@@ -76,7 +76,7 @@ export default function CheckoutForm({
   const { data: session } = useSession();
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
-  const { formatPrice, getProductPrice, toBaseAmount } = useCurrency();
+  const { formatPrice, getProductPrice, currency, baseCurrency, currentCurrency } = useCurrency();
   const { settings } = useStoreSettings();
   const whatsappDigits = settings.whatsappNumber || WHATSAPP_NUMBER;
   const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
@@ -132,6 +132,11 @@ export default function CheckoutForm({
     ? (appliedCoupon.discountAmount / (baseSubtotal || 1)) * activeSubtotal
     : 0;
   const activeFinalTotal = Math.max(0, activeSubtotal - activeDiscount);
+  const rate = currentCurrency?.rate || 1;
+  const subtotalInBase = rate > 0 ? activeSubtotal / rate : activeSubtotal;
+  const shippingInBase = appliedCoupon?.freeShipping ? 0 : calculateShippingFee(subtotalInBase, settings);
+  const activeShipping = shippingInBase * rate;
+  const activeGrandTotal = activeFinalTotal + activeShipping;
 
   const outOfStockItems = (cartItems || []).filter(
     (item) => !item.product || Number(item.product.countInStock ?? 0) < item.quantity
@@ -175,7 +180,7 @@ export default function CheckoutForm({
       })
       .join("\n");
 
-    const formattedTotal = formatPrice(activeFinalTotal, null, "price", true);
+    const formattedTotal = formatPrice(activeGrandTotal, null, "price", true);
     const lines = isRTL
       ? [
           "مرحباً، أود عمل طلب جديد من متجر سلعتى:",
@@ -275,7 +280,7 @@ export default function CheckoutForm({
                 true
               ),
             })),
-            displayTotal: formatPrice(activeFinalTotal, null, "price", true),
+            displayTotal: formatPrice(activeGrandTotal, null, "price", true),
             paymentMethod: order?.paymentMethod || paymentMethod,
             shippingAddress: order?.shippingAddress || shippingAddress,
             isGuest: !session?.user?.id,
@@ -504,7 +509,7 @@ export default function CheckoutForm({
         </div>
       </div>
 
-      <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 flex items-center gap-3 text-sm text-emerald-900">
+      {paymentMethod === "cash_on_delivery" && settings?.codEnabled !== false && (<div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 flex items-center gap-3 text-sm text-emerald-900">
         <Banknote className="w-5 h-5 text-emerald-600 shrink-0" />
         <div>
           <p className="font-bold">
@@ -516,7 +521,14 @@ export default function CheckoutForm({
               : "Pay cash to the courier when your order arrives"}
           </p>
         </div>
-      </div>
+      </div>)}
+      {currency !== baseCurrency && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+          {isRTL
+            ? `ملاحظة: الأسعار المعروضة تقريبية بعملة ${currency}، وتتم المحاسبة الفعلية بالعملة الأساسية للمتجر (${baseCurrency}).`
+            : `Note: Displayed prices in ${currency} are estimates. Your order will be charged in the store base currency (${baseCurrency}).`}
+        </div>
+      )}
 
       <div className="space-y-3">
         <button
@@ -534,7 +546,7 @@ export default function CheckoutForm({
               <ShoppingCart className="w-5 h-5" />
               <span>
                 {isRTL ? "تأكيد الطلب — " : "Confirm Order — "}
-                {formatPrice(activeFinalTotal, null, "price", true)}
+                {formatPrice(activeGrandTotal, null, "price", true)}
               </span>
             </>
           )}

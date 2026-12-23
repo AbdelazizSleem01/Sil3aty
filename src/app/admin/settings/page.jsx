@@ -17,6 +17,7 @@ import {
   Loader2,
   CheckCircle2,
   ShoppingCart,
+  RotateCcw,
 } from "lucide-react";
 import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useStoreSettings } from "../../../../components/StoreSettingsContext";
@@ -337,10 +338,31 @@ export default function AdminStoreSettingsPage() {
                       />
                     </label>
 
+                    {form.logoUrl !== DEFAULT_STORE_SETTINGS.logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleField("logoUrl", DEFAULT_STORE_SETTINGS.logoUrl);
+                          toast.info(isRTL ? "تمت استعادة الشعار الافتراضي — اضغط حفظ للتأكيد" : "Default logo restored — click Save to apply");
+                        }}
+                        className="btn btn-sm h-10 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 gap-1.5"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        {isRTL ? "استعادة الشعار الافتراضي" : "Restore Default Logo"}
+                      </button>
+                    )}
+
                     {form.logoUrl && (
                       <button
                         type="button"
-                        onClick={() => handleField("logoUrl", "")}
+                        onClick={() => {
+                          const ok = window.confirm(
+                            isRTL
+                              ? "هل أنت متأكد من إزالة الشعار والاعتماد على اسم المتجر كنص؟"
+                              : "Are you sure you want to remove the logo and fall back to store name text?"
+                          );
+                          if (ok) handleField("logoUrl", "");
+                        }}
                         className="btn btn-sm h-10 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 gap-1.5"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -470,7 +492,7 @@ export default function AdminStoreSettingsPage() {
                 </label>
                 <select
                   value={form.baseCurrency}
-                  onChange={(e) => handleField("baseCurrency", e.target.value)}
+                  onChange={(e) => handleBaseCurrencyChange(e.target.value)}
                   className="select select-bordered w-full"
                 >
                   {POPULAR_CURRENCIES.map((c) => (
@@ -510,6 +532,31 @@ export default function AdminStoreSettingsPage() {
                 </div>
               </div>
             )}
+            <div>
+              <p className="text-sm font-semibold text-gray-700 mb-2">
+                {isRTL
+                  ? `أسعار الصرف اليدوية (قيمة 1 ${form.baseCurrency} مقابل باقي العملات للعرض للزائر)`
+                  : `Manual Exchange Rates (1 ${form.baseCurrency} equals for visitor display):`}
+              </p>
+              <div className="grid sm:grid-cols-3 gap-3">
+                {["EGP", "SAR", "AED"].map((code) => (
+                  <div key={code} className="bg-gray-50 p-3 rounded-xl border border-gray-200">
+                    <label className="text-xs font-bold text-gray-600 block mb-1">
+                      1 {form.baseCurrency} → {code}
+                    </label>
+                    <input
+                      type="number"
+                      step="0.0001"
+                      min="0.0001"
+                      disabled={code === form.baseCurrency}
+                      value={code === form.baseCurrency ? 1 : form.exchangeRates?.[code] ?? ""}
+                      onChange={(e) => handleRateChange(code, e.target.value)}
+                      className="input input-bordered input-sm w-full bg-white disabled:bg-gray-100"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
           </section>
 
           {/* 4. Contact Info */}

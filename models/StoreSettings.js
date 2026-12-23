@@ -13,6 +13,11 @@ const storeSettingsSchema = new mongoose.Schema(
       enum: VALID_CURRENCIES,
       default: "EGP",
     },
+    exchangeRates: {
+      EGP: { type: Number, default: 1 },
+      SAR: { type: Number, default: 0.075 },
+      AED: { type: Number, default: 0.0734 },
+    },
     defaultLanguage: {
       type: String,
       enum: ["ar", "en"],
@@ -29,7 +34,7 @@ const storeSettingsSchema = new mongoose.Schema(
 
 if (
   mongoose.models.StoreSettings &&
-  !mongoose.models.StoreSettings.schema.path("baseCurrency")?.enumValues?.includes("KWD")
+  !mongoose.models.StoreSettings.schema.path("exchangeRates.SAR")
 ) {
   delete mongoose.models.StoreSettings;
 }

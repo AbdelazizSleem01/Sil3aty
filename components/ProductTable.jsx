@@ -2,6 +2,7 @@
 import { useState, Fragment } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "./CurrencyContext";
 import Image from "next/image";
 import { 
   Edit3, 
@@ -26,6 +27,7 @@ import {
 
 export default function ProductTable({ products = [], onEdit, onDelete }) {
   const { t, i18n } = useTranslation();
+  const { formatPrice, baseCurrency } = useCurrency();
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [expandedProduct, setExpandedProduct] = useState(null);
@@ -237,10 +239,10 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
                       {hasSale ? (
                         <>
                           <span className="text-lg font-black text-emerald-600">
-                            ${product.discountPrice.toFixed(2)}
+                            {formatPrice(product.discountPrice, product, "discount", false, baseCurrency)}
                           </span>
                           <span className="text-xs text-gray-400 line-through">
-                            ${product.price.toFixed(2)}
+                            {formatPrice(product.price, product, "price", false, baseCurrency)}
                           </span>
                           <span className="text-[10px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
                             {discountPercent}% OFF
@@ -248,7 +250,7 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
                         </>
                       ) : (
                         <span className="text-lg font-black text-gray-800">
-                          ${product.price.toFixed(2)}
+                          {formatPrice(product.price, product, "price", false, baseCurrency)}
                         </span>
                       )}
                     </div>
@@ -457,13 +459,13 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
                             {product.discountPrice && product.isOnSale ? (
                               <>
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-bold text-emerald-600">${product.discountPrice.toFixed(2)}</span>
-                                  <span className="text-[10px] text-gray-400 line-through">${product.price.toFixed(2)}</span>
+                                  <span className="font-bold text-emerald-600">{formatPrice(product.discountPrice, product, "discount", false, baseCurrency)}</span>
+                                  <span className="text-[10px] text-gray-400 line-through">{formatPrice(product.price, product, "price", false, baseCurrency)}</span>
                                 </div>
                                 <span className="text-[9px] font-bold text-red-500">{discountPercent}% OFF</span>
                               </>
                             ) : (
-                              <span className="font-bold text-gray-800">${product.price.toFixed(2)}</span>
+                              <span className="font-bold text-gray-800">{formatPrice(product.price, product, "price", false, baseCurrency)}</span>
                             )}
                           </div>
                         </td>

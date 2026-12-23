@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
+import { useStoreSettings } from "../../../components/StoreSettingsContext";
+import { translateColor } from "../../../lib/colorLabels";
 import { CheckCircle2, MessageCircle, ShoppingBag, UserPlus, Banknote } from "lucide-react";
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201012105407";
@@ -11,6 +13,9 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201012105407
 function OrderSuccessContent() {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
+  const { settings } = useStoreSettings();
+  const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
+  const whatsappDigits = settings.whatsappNumber || WHATSAPP_NUMBER;
   const { data: session } = useSession();
   const searchParams = useSearchParams();
   const queryOrderId = searchParams.get("id");
@@ -38,7 +43,7 @@ function OrderSuccessContent() {
 
     const lines = isRTL
       ? [
-          "مرحباً، تم تأكيد طلبي من متجر سلعتى",
+          `مرحباً، تم تأكيد طلبي من متجر ${storeName}`,
           orderNumber ? `رقم الطلب: ${orderNumber}` : "",
           itemsText ? `\nالمنتجات:\n${itemsText}` : "",
           summary?.displayTotal ? `\nالإجمالي: ${summary.displayTotal}` : "",
@@ -68,7 +73,7 @@ function OrderSuccessContent() {
           <p className="text-sm text-gray-500">
             {t("thankYouForYourPurchase") ||
               (isRTL
-                ? "شكراً لطلبك من سلعتى، سنتواصل معك قريباً لتأكيد التوصيل."
+                ? `شكراً لطلبك من ${storeName}، سنتواصل معك قريباً لتأكيد التوصيل.`
                 : "Thank you for your purchase! We will contact you shortly.")}
           </p>
           {orderNumber && (
