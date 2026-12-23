@@ -408,9 +408,6 @@ export default function DiscountedProductsPage() {
                             {t("save")}{" "}
                             {formatPrice(product.price - product.discountPrice, product, "diff")}
                           </p>
-                          <p className="text-xs text-gray-500">
-                            {t("youSave")} {discountPercent}%
-                          </p>
                         </div>
                       </div>
 
