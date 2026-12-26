@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { ShoppingCart, Star, Zap, Clock, Tag } from "lucide-react";
 import { useCart } from "../../../components/CartContext";
 import { useCompare } from "../../../components/CompareContext";

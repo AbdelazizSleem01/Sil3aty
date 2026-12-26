@@ -15,7 +15,8 @@ import {
   Check,
   Circle,
 } from "lucide-react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
+import GoogleSignInButton from "../../../components/GoogleSignInButton";
 
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();
@@ -370,6 +371,7 @@ export default function RegisterPage() {
                 </>
               )}
             </button>
+            <GoogleSignInButton callbackUrl="/" />
           </form>
         </div>
       </div>

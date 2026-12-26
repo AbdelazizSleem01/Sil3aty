@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";

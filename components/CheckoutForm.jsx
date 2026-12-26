@@ -1,9 +1,10 @@
 "use client";
+import CustomSelect from "./CustomSelect";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import axios from "axios";
 import {
   Mail,
@@ -401,23 +402,19 @@ export default function CheckoutForm({
               {isRTL ? "المحافظة *" : "Governorate *"}
             </span>
           </label>
-          <select
-            id="checkout-governorate"
-            name="governorate"
+          <CustomSelect
             value={shippingAddress.governorate}
-            onChange={handleChange}
-            className={`select select-bordered w-full rounded-xl h-11 min-h-0 text-sm ${
-              fieldErrors.governorate ? "border-red-400" : "focus:border-emerald-500"
-            }`}
-            required
-          >
-            <option value="">{isRTL ? "اختر المحافظة" : "Select Governorate"}</option>
-            {EGYPT_GOVERNORATES.map((g) => (
-              <option key={g.en} value={isRTL ? g.ar : g.en}>
-                {isRTL ? g.ar : g.en}
-              </option>
-            ))}
-          </select>
+            onChange={(val) =>
+              handleChange({ target: { name: "governorate", value: val } })
+            }
+            placeholder={isRTL ? "اختر المحافظة" : "Select Governorate"}
+            searchPlaceholder={isRTL ? "ابحث عن المحافظة..." : "Search governorate..."}
+            options={EGYPT_GOVERNORATES.map((g) => ({
+              value: isRTL ? g.ar : g.en,
+              label: isRTL ? g.ar : g.en,
+            }))}
+            buttonClassName={fieldErrors.governorate ? "border-red-400" : ""}
+          />
           {fieldErrors.governorate && (
             <span className="text-xs text-red-600 mt-1">{fieldErrors.governorate}</span>
           )}

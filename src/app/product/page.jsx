@@ -1,6 +1,7 @@
 "use client";
+import CustomSelect from "../../../components/CustomSelect";
 import { useEffect, useState, useMemo, Suspense } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import "../../../i18n";
 import Link from "next/link";
@@ -302,26 +303,28 @@ function AllProductsPageContent() {
             </div>
 
             <div className="flex items-center gap-4">
-              <select
+              <CustomSelect
                 value={filters.sortBy}
-                onChange={(e) => handleFilterChange("sortBy", e.target.value)}
-                className="select select-bordered select-sm"
-              >
-                <option value="name">{t("sortByName")}</option>
-                <option value="price">{t("sortByPrice")}</option>
-                <option value="rating">{t("sortByRating")}</option>
-              </select>
+                onChange={(val) => handleFilterChange("sortBy", val)}
+                size="sm"
+                className="w-36"
+                options={[
+                  { value: "name", label: t("sortByName") },
+                  { value: "price", label: t("sortByPrice") },
+                  { value: "rating", label: t("sortByRating") },
+                ]}
+              />
 
-              <select
+              <CustomSelect
                 value={filters.sortOrder}
-                onChange={(e) =>
-                  handleFilterChange("sortOrder", e.target.value)
-                }
-                className="select select-bordered select-sm"
-              >
-                <option value="asc">{t("ascending")}</option>
-                <option value="desc">{t("descending")}</option>
-              </select>
+                onChange={(val) => handleFilterChange("sortOrder", val)}
+                size="sm"
+                className="w-32"
+                options={[
+                  { value: "asc", label: t("ascending") },
+                  { value: "desc", label: t("descending") },
+                ]}
+              />
             </div>
           </div>
 
@@ -358,19 +361,18 @@ function AllProductsPageContent() {
                   <label className="font-semibold text-gray-700">
                     {t("minimumRating")}
                   </label>
-                  <select
-                    value={filters.minRating}
-                    onChange={(e) =>
-                      handleFilterChange("minRating", parseInt(e.target.value))
-                    }
-                    className="select select-bordered select-sm w-full"
-                  >
-                    <option value={0}>{t("anyRating")}</option>
-                    <option value={4}>{t("stars4Plus")}</option>
-                    <option value={3}>{t("stars3Plus")}</option>
-                    <option value={2}>{t("stars2Plus")}</option>
-                    <option value={1}>{t("stars1Plus")}</option>
-                  </select>
+                  <CustomSelect
+                    value={String(filters.minRating)}
+                    onChange={(val) => handleFilterChange("minRating", parseInt(val, 10) || 0)}
+                    size="sm"
+                    options={[
+                      { value: "0", label: t("anyRating") },
+                      { value: "4", label: t("stars4Plus") },
+                      { value: "3", label: t("stars3Plus") },
+                      { value: "2", label: t("stars2Plus") },
+                      { value: "1", label: t("stars1Plus") },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-3">
@@ -416,40 +418,30 @@ function AllProductsPageContent() {
 
                 <div className="space-y-3">
                   <label className="font-semibold text-gray-700">{t("brand")}</label>
-                  <select
+                  <CustomSelect
                     value={filters.brand || ""}
-                    onChange={(e) =>
-                      handleFilterChange("brand", e.target.value || null)
-                    }
-                    className="select select-bordered select-sm w-full"
-                  >
-                    <option value="">{t("allBrands")}</option>
-                    {brands.map((brand) => (
-                      <option key={brand._id} value={brand._id}>
-                        {brand.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => handleFilterChange("brand", val || null)}
+                    size="sm"
+                    options={[
+                      { value: "", label: t("allBrands") },
+                      ...brands.map((brand) => ({ value: brand._id, label: brand.name })),
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-3">
                   <label className="font-semibold text-gray-700">
                     {t("category")}
                   </label>
-                  <select
+                  <CustomSelect
                     value={filters.category || ""}
-                    onChange={(e) =>
-                      handleFilterChange("category", e.target.value || null)
-                    }
-                    className="select select-bordered select-sm w-full"
-                  >
-                    <option value="">{t("allCategories")}</option>
-                    {categories.map((category) => (
-                      <option key={category._id} value={category.slug}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => handleFilterChange("category", val || null)}
+                    size="sm"
+                    options={[
+                      { value: "", label: t("allCategories") },
+                      ...categories.map((category) => ({ value: category.slug, label: category.name })),
+                    ]}
+                  />
                 </div>
               </div>
             </div>

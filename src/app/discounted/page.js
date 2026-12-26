@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useMemo } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import {
   ShoppingCart,
   Tag,

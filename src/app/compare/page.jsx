@@ -8,7 +8,7 @@ import { useCurrency } from "../../../components/CurrencyContext";
 import { useRouter } from "next/navigation";
 import { FiTrash2, FiShoppingCart, FiArrowLeft, FiStar, FiGrid } from "react-icons/fi";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import "../../../i18n";
 
 import { useState } from "react";

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
 import Link from "next/link";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import { useCurrency } from "../../../components/CurrencyContext";
 import { translateColor } from "../../../lib/colorLabels";

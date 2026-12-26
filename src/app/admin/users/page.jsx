@@ -2,7 +2,7 @@
 import SearchInput from "../../../../components/SearchInput";
 import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import Swal from "sweetalert2";
 import {
   FaUsers,

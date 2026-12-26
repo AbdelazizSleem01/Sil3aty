@@ -3,7 +3,7 @@ import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import {
   FaBell,

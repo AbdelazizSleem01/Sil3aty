@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import { translateColor, getColorCss } from "../../../../lib/colorLabels";
 import "../../../../i18n";

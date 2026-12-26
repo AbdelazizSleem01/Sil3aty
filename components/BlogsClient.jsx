@@ -1,4 +1,5 @@
 "use client";
+import CustomSelect from "./CustomSelect";
 import SearchInput from "./SearchInput";
 
 import { useState, useEffect, useMemo } from "react";
@@ -180,15 +181,16 @@ export default function BlogsPage() {
               ))}
             </div>
 
-            <select
+            <CustomSelect
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label={isRTL ? "ترتيب" : "Sort"}
-              className="h-9 px-3 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 focus:outline-none focus:border-emerald-500"
-            >
-              <option value="newest">{isRTL ? "الأحدث أولاً" : "Newest first"}</option>
-              <option value="oldest">{isRTL ? "الأقدم أولاً" : "Oldest first"}</option>
-            </select>
+              onChange={(val) => setSortBy(val)}
+              size="sm"
+              className="w-40"
+              options={[
+                { value: "newest", label: isRTL ? "الأحدث أولاً" : "Newest first" },
+                { value: "oldest", label: isRTL ? "الأقدم أولاً" : "Oldest first" },
+              ]}
+            />
           </div>
         </div>
       </section>

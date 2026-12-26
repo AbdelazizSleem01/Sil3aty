@@ -1,8 +1,9 @@
 "use client";
+import CustomSelect from "./CustomSelect";
 import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import {
   Package,
   Tag,
@@ -787,15 +788,16 @@ export default function AdminProductForm({ product, onSuccess, onCancel }) {
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {isRTL ? "الفئة" : "Category"} <span className="text-red-500">*</span>
                 </label>
-                <select
-                  {...register("category", { required: isRTL ? "اختر الفئة" : "Select a category" })}
-                  className={inputClass}
-                >
-                  <option value="">{isRTL ? "اختر الفئة" : "Select category"}</option>
-                  {categories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>{cat.name}</option>
-                  ))}
-                </select>
+                <input type="hidden" {...register("category", { required: isRTL ? "اختر الفئة" : "Select a category" })} />
+                <CustomSelect
+                  value={watch("category") || ""}
+                  onChange={(val) => setValue("category", val, { shouldValidate: true })}
+                  placeholder={isRTL ? "اختر الفئة" : "Select category"}
+                  searchPlaceholder={isRTL ? "ابحث في الفئات..." : "Search categories..."}
+                  options={categories.map((cat) => ({ value: cat._id, label: cat.name }))}
+                  size="sm"
+                  buttonClassName="h-10 text-sm"
+                />
                 {errors.category && <p className="text-xs text-red-600 mt-1">{errors.category.message}</p>}
               </div>
 
@@ -803,15 +805,16 @@ export default function AdminProductForm({ product, onSuccess, onCancel }) {
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   {isRTL ? "العلامة التجارية" : "Brand"} <span className="text-red-500">*</span>
                 </label>
-                <select
-                  {...register("brand", { required: isRTL ? "اختر العلامة التجارية" : "Select a brand" })}
-                  className={inputClass}
-                >
-                  <option value="">{isRTL ? "اختر العلامة التجارية" : "Select brand"}</option>
-                  {brands.map((brand) => (
-                    <option key={brand._id} value={brand._id}>{brand.name}</option>
-                  ))}
-                </select>
+                <input type="hidden" {...register("brand", { required: isRTL ? "اختر العلامة التجارية" : "Select a brand" })} />
+                <CustomSelect
+                  value={watch("brand") || ""}
+                  onChange={(val) => setValue("brand", val, { shouldValidate: true })}
+                  placeholder={isRTL ? "اختر العلامة التجارية" : "Select brand"}
+                  searchPlaceholder={isRTL ? "ابحث في العلامات..." : "Search brands..."}
+                  options={brands.map((brand) => ({ value: brand._id, label: brand.name }))}
+                  size="sm"
+                  buttonClassName="h-10 text-sm"
+                />
                 {errors.brand && <p className="text-xs text-red-600 mt-1">{errors.brand.message}</p>}
               </div>
 

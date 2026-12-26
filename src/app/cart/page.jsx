@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import { Trash2, ShoppingBag, Tag, Check, X, Loader2, AlertTriangle } from "lucide-react";

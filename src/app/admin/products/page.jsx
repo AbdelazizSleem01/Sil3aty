@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import Swal from "sweetalert2";
 import AdminProductForm from "../../../../components/AdminProductForm";
 import ProductTable from "../../../../components/ProductTable";

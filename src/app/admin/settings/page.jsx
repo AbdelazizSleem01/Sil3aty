@@ -1,9 +1,10 @@
 "use client";
+import CustomSelect from "../../../../components/CustomSelect";
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import {
   Settings,
   Upload,
@@ -498,17 +499,14 @@ export default function AdminStoreSettingsPage() {
                 <label className="label text-sm font-semibold text-gray-700">
                   {isRTL ? "العملة الأساسية للمتجر" : "Base Currency"}
                 </label>
-                <select
+                <CustomSelect
                   value={form.baseCurrency}
-                  onChange={(e) => handleBaseCurrencyChange(e.target.value)}
-                  className="select select-bordered w-full"
-                >
-                  {POPULAR_CURRENCIES.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {isRTL ? `${c.nameAr} (${c.code})` : `${c.nameEn} (${c.code})`}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => handleBaseCurrencyChange(val)}
+                  options={POPULAR_CURRENCIES.map((c) => ({
+                    value: c.code,
+                    label: isRTL ? `${c.nameAr} (${c.code})` : `${c.nameEn} (${c.code})`,
+                  }))}
+                />
                 <p className="text-xs text-amber-700 mt-1.5 leading-relaxed">
                   {isRTL
                     ? "تنبيه: تغيير العملة الأساسية لا يعيد تسعير المنتجات الحالية ولا يغيّر عملة الطلبات السابقة تلقائياً — يرجى مراجعة الأسعار يدوياً."
@@ -519,14 +517,14 @@ export default function AdminStoreSettingsPage() {
                 <label className="label text-sm font-semibold text-gray-700">
                   {isRTL ? "اللغة الافتراضية للزوار الجدد" : "Default Storefront Language"}
                 </label>
-                <select
+                <CustomSelect
                   value={form.defaultLanguage}
-                  onChange={(e) => handleField("defaultLanguage", e.target.value)}
-                  className="select select-bordered w-full"
-                >
-                  <option value="ar">{isRTL ? "العربية (RTL)" : "Arabic (RTL)"}</option>
-                  <option value="en">{isRTL ? "الإنجليزية (LTR)" : "English (LTR)"}</option>
-                </select>
+                  onChange={(val) => handleField("defaultLanguage", val)}
+                  options={[
+                    { value: "ar", label: isRTL ? "العربية (RTL)" : "Arabic (RTL)" },
+                    { value: "en", label: isRTL ? "الإنجليزية (LTR)" : "English (LTR)" },
+                  ]}
+                />
               </div>
             </div>
 

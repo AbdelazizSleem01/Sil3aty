@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
 import Image from "next/image";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import { Star, ShoppingCart, Search, SlidersHorizontal, X } from "lucide-react";
 import { useCurrency } from "../../../components/CurrencyContext";

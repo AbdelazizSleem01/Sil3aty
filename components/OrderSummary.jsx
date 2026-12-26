@@ -5,7 +5,7 @@ import axios from 'axios';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Truck, BadgeCheck, Loader2, ShoppingCart, XCircle, Tag, Check, X } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { toast } from "@/lib/toast";
 import { useCurrency } from './CurrencyContext';
 import { useStoreSettings } from './StoreSettingsContext';
 import { calculateShippingFee } from '../lib/storeSettingsShared';

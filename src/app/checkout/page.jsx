@@ -8,7 +8,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import CheckoutForm from "../../../components/CheckoutForm";
 import OrderSummary from "../../../components/OrderSummary";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { Loader2, ShoppingBag, Banknote, CreditCard } from "lucide-react";
 import { useCart } from "../../../components/CartContext";
 import { useStoreSettings } from "../../../components/StoreSettingsContext";

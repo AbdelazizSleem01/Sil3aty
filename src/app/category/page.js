@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import { FaBox, FaArrowRight, FaFolderOpen, FaLayerGroup } from "react-icons/fa";
 import useSWR from "swr";

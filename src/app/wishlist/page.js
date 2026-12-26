@@ -10,7 +10,7 @@ import { useWishlist } from "../../../components/WishlistContext";
 import { useCurrency } from "../../../components/CurrencyContext";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import Link from "next/link";
 import { FiTrash2, FiShoppingCart, FiHeart, FiArrowLeft, FiStar } from "react-icons/fi";
 import "../../../i18n";

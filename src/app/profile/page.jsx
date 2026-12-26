@@ -1,9 +1,10 @@
 "use client";
+import CustomSelect from "../../../components/CustomSelect";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 import {
   User as UserIcon,
@@ -546,22 +547,15 @@ export default function ProfilePage() {
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     {isRTL ? "المحافظة" : "Governorate"}
                   </label>
-                  <select
+                  <CustomSelect
                     value={profile.governorate}
-                    onChange={(e) =>
-                      setProfile({ ...profile, governorate: e.target.value })
+                    onChange={(val) =>
+                      setProfile({ ...profile, governorate: val })
                     }
-                    className={inputClass}
-                  >
-                    <option value="">
-                      {isRTL ? "اختر المحافظة" : "Select governorate"}
-                    </option>
-                    {EGYPT_GOVERNORATES.map((gov) => (
-                      <option key={gov} value={gov}>
-                        {gov}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder={isRTL ? "اختر المحافظة" : "Select governorate"}
+                    searchPlaceholder={isRTL ? "ابحث عن المحافظة..." : "Search governorate..."}
+                    options={EGYPT_GOVERNORATES}
+                  />
                 </div>
 
                 <div>

@@ -1,4 +1,5 @@
 "use client";
+import CustomSelect from "./CustomSelect";
 import { useState, Fragment } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -129,18 +130,20 @@ export default function ProductTable({ products = [], onEdit, onDelete }) {
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <SlidersHorizontal className="w-4 h-4 text-gray-500" />
           <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">{isRTL ? "ترتيب حسب:" : "Sort By:"}</span>
-          <select
+          <CustomSelect
             value={sortConfig.key || ""}
-            onChange={(e) => handleSort(e.target.value)}
-            className="select select-bordered select-sm rounded-xl text-xs"
-          >
-            <option value="">{isRTL ? "الافتراضي" : "Default"}</option>
-            <option value="name">{isRTL ? "الاسم" : "Name"}</option>
-            <option value="category">{isRTL ? "الفئة" : "Category"}</option>
-            <option value="brand">{isRTL ? "العلامة التجارية" : "Brand"}</option>
-            <option value="price">{isRTL ? "السعر" : "Price"}</option>
-            <option value="countInStock">{isRTL ? "المخزون" : "Stock"}</option>
-          </select>
+            onChange={(val) => handleSort(val)}
+            size="sm"
+            className="w-44"
+            options={[
+              { value: "", label: isRTL ? "الافتراضي" : "Default" },
+              { value: "name", label: isRTL ? "الاسم" : "Name" },
+              { value: "category", label: isRTL ? "الفئة" : "Category" },
+              { value: "brand", label: isRTL ? "العلامة التجارية" : "Brand" },
+              { value: "price", label: isRTL ? "السعر" : "Price" },
+              { value: "countInStock", label: isRTL ? "المخزون" : "Stock" },
+            ]}
+          />
         </div>
 
         {/* Layout toggle buttons */}

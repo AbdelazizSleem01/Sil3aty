@@ -1,4 +1,5 @@
 "use client";
+import CustomSelect from "./CustomSelect";
 import Link from "next/link";
 import {
   useSession,
@@ -57,13 +58,14 @@ export default function Navbar() {
   const storeName = isRTL ? settings.storeNameAr : settings.storeNameEn;
 
   const { data: categoriesData, isLoading: categoriesLoading } = useSWR("/api/category");
-  const { data: profileData } = useSWR(session?.user ? "/api/profile" : null);
+  const validSession = session?.user?.id ? session : null;
+  const { data: profileData } = useSWR(validSession ? "/api/profile" : null);
 
   const categories = categoriesData || [];
   const user = {
-    name: profileData?.name || "",
-    email: profileData?.email || "",
-    profilePicture: profileData?.profilePicture || "",
+    name: profileData?.name || validSession?.user?.name || "",
+    email: profileData?.email || validSession?.user?.email || "",
+    profilePicture: profileData?.profilePicture || validSession?.user?.image || "",
   };
 
   const changeLanguage = (lang) => {
@@ -241,16 +243,19 @@ export default function Navbar() {
                   العربية
                 </button>
               </div>
-              <select
-                aria-label={isRTL ? "العملة" : "Currency"}
+              <CustomSelect
                 value={currency}
-                onChange={(e) => changeCurrency(e.target.value)}
-                className="w-[62px] shrink-0 h-8 px-1.5 text-xs font-semibold rounded-lg border border-gray-200 bg-gray-50 hover:bg-white text-gray-700 cursor-pointer focus:outline-none focus:border-emerald-500"
-              >
-                <option value="EGP">{isRTL ? "ج.م" : "EGP"}</option>
-                <option value="SAR">{isRTL ? "ر.س" : "SAR"}</option>
-                <option value="AED">{isRTL ? "د.إ" : "AED"}</option>
-              </select>
+                onChange={(val) => changeCurrency(val)}
+                searchable={false}
+                size="sm"
+                className="!w-[74px] shrink-0"
+                buttonClassName="h-8 px-2 text-xs font-semibold rounded-lg bg-gray-50 hover:bg-white"
+                options={[
+                  { value: "EGP", label: isRTL ? "ج.م" : "EGP" },
+                  { value: "SAR", label: isRTL ? "ر.س" : "SAR" },
+                  { value: "AED", label: isRTL ? "د.إ" : "AED" },
+                ]}
+              />
 
               <div className="h-6 w-px bg-gray-300 mx-1"></div>
 
@@ -284,8 +289,8 @@ export default function Navbar() {
                   )}
                 </Link>
 
-                {session ? (
-                  <UserAuth user={user} session={session} t={t} isRTL={isRTL} />
+                {validSession ? (
+                  <UserAuth user={user} session={validSession} t={t} isRTL={isRTL} />
                 ) : (
                   <Link
                     href="/login"
@@ -340,7 +345,7 @@ export default function Navbar() {
         onClose={closeMobileMenu}
         setIsSearchModalOpen={setIsSearchModalOpen}
         user={user}
-        session={session}
+        session={validSession}
         categories={categories}
           categoriesLoading={categoriesLoading}
         cartItemsCount={cartItemsCount}
@@ -545,16 +550,19 @@ function MobileMenu({
                   EN
                 </button>
               </div>
-              <select
-                aria-label={isRTL ? "العملة" : "Currency"}
+              <CustomSelect
                 value={currency}
-                onChange={(e) => changeCurrency(e.target.value)}
-                className="w-[64px] h-7 px-1.5 text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:border-emerald-500"
-              >
-                <option value="EGP">{isRTL ? "ج.م" : "EGP"}</option>
-                <option value="SAR">{isRTL ? "ر.س" : "SAR"}</option>
-                <option value="AED">{isRTL ? "د.إ" : "AED"}</option>
-              </select>
+                onChange={(val) => changeCurrency(val)}
+                searchable={false}
+                size="sm"
+                className="!w-[74px] shrink-0"
+                buttonClassName="h-8 px-2 text-xs font-semibold rounded-lg bg-white"
+                options={[
+                  { value: "EGP", label: isRTL ? "ج.م" : "EGP" },
+                  { value: "SAR", label: isRTL ? "ر.س" : "SAR" },
+                  { value: "AED", label: isRTL ? "د.إ" : "AED" },
+                ]}
+              />
             </div>
 
             {/* Main Links */}

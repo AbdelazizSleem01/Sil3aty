@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
 import { 

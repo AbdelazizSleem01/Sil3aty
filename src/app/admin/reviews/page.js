@@ -3,7 +3,7 @@ import AdminPageHeader from "../../../../components/AdminPageHeader";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import {

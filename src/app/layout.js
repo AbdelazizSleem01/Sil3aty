@@ -9,7 +9,7 @@ import ServiceWorker from "../../components/ServiceWorker";
 import { authOptions } from "../../lib/authOptions";
 import { getStoreSettings } from "../../lib/storeSettings";
 import { getBrandCssVarMap } from "../../lib/storeSettingsShared";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/lib/toast";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +56,7 @@ export default async function RootLayout({ children }) {
   let session = null;
   try {
     session = await getServerSession(authOptions);
+    if (!session?.user?.id) session = null;
   } catch (error) {
     console.error("Error getting server session:", error);
     session = null;

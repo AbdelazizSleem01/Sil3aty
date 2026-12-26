@@ -15,7 +15,8 @@ import {
   Sparkles,
   ShieldCheck,
 } from "lucide-react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
+import GoogleSignInButton from "../../../components/GoogleSignInButton";
 
 export default function LoginPage() {
   const { t, i18n } = useTranslation();
@@ -192,6 +193,7 @@ export default function LoginPage() {
               )}
               {loading ? t("signingIn") : t("signIn")}
             </button>
+            <GoogleSignInButton callbackUrl="/" />
           </form>
         </div>
       </div>

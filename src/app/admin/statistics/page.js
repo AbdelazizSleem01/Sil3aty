@@ -2,7 +2,7 @@
 import AdminPageHeader from "../../../../components/AdminPageHeader";
 
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/lib/toast";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
